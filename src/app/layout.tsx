@@ -7,6 +7,7 @@ const caveat = Caveat({
   fallback: ["cursive", "system-ui", "sans-serif"],
 });
 import "./globals.css";
+import { Tooltip } from "@/components/Tooltip";
 import { CustomCursor } from "@/components/CustomCursor";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <CustomCursor />
+          <Tooltip />
           {children}
         </ThemeProvider>
       </body>

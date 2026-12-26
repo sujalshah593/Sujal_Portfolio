@@ -1,62 +1,15 @@
 "use client";
 
+import Image from "next/image";
+import { Tooltip } from "@/components/Tooltip";
+
 interface TimelineRow {
   title: string;
   date: string;
   active?: boolean;
   subtitle: React.ReactNode;
-  description?: string;
+  description?: React.ReactNode | React.ReactNode[];
   bullets?: React.ReactNode[];
-}
-
-function ToriiIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9 sm:h-10 sm:w-10 shrink-0" aria-hidden="true">
-      {/* Top kasagi beam */}
-      <path
-        d="M5 12c12 3 26 3 38 0l-1.5 4.2c-11.5 2-23.5 2-35 0L5 12Z"
-        fill="#dc2626"
-      />
-      {/* Secondary nuki beam */}
-      <rect x="9" y="20" width="30" height="3.2" rx="1" fill="#b91c1c" />
-      {/* Center plaque */}
-      <rect x="21.5" y="15.5" width="5" height="6" rx="0.8" fill="#7f1d1d" />
-      {/* Pillars */}
-      <rect x="13" y="15.5" width="3.8" height="24.5" rx="1" fill="#dc2626" />
-      <rect x="31.2" y="15.5" width="3.8" height="24.5" rx="1" fill="#dc2626" />
-      {/* Pillar bases */}
-      <rect x="11.5" y="38" width="6.8" height="3" rx="1" fill="#1f2937" />
-      <rect x="29.7" y="38" width="6.8" height="3" rx="1" fill="#1f2937" />
-    </svg>
-  );
-}
-
-function SensuFanIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9 sm:h-10 sm:w-10 shrink-0" aria-hidden="true">
-      {/* Fan body */}
-      <path
-        d="M24 35 6 22a22 22 0 0 1 36 0L24 35Z"
-        fill="#dc2626"
-        stroke="#f59e0b"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-      {/* Fan ribs */}
-      <path
-        d="M24 35 12 16M24 35 18 13.5M24 35V12.5M24 35l6-21.5M24 35l12-19"
-        stroke="#fde68a"
-        strokeWidth="1.1"
-        strokeOpacity="0.65"
-      />
-      {/* Decorative blossoms */}
-      <circle cx="15.5" cy="21" r="2.1" fill="#fef3c7" />
-      <circle cx="24" cy="18.5" r="2.3" fill="#fef3c7" />
-      <circle cx="32.5" cy="21" r="2.1" fill="#fef3c7" />
-      {/* Pivot */}
-      <circle cx="24" cy="35" r="2.5" fill="#f59e0b" stroke="#78350f" strokeWidth="1.2" />
-    </svg>
-  );
 }
 
 function TimelineSection({
@@ -65,12 +18,14 @@ function TimelineSection({
   title,
   items,
   className = "",
+  titleClassName = "",
 }: {
   id: string;
   icon: React.ReactNode;
   title: string;
   items: TimelineRow[];
   className?: string;
+  titleClassName?: string;
 }) {
   return (
     <div id={id} className={className}>
@@ -99,7 +54,9 @@ function TimelineSection({
 
               {/* Title & Date */}
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-sm sm:text-[15px] font-semibold text-[#171717] dark:text-[#f5f0e6]">
+                <h3
+                  className={`text-sm sm:text-[20px] font-semibold text-[#171717] dark:text-[#f5f0e6] ${titleClassName}`}
+                >
                   {item.title}
                 </h3>
                 <span className="text-xs text-black/45 dark:text-white/45">
@@ -113,11 +70,19 @@ function TimelineSection({
               </div>
 
               {/* Description */}
-              {item.description && (
-                <p className="mt-3 text-xs sm:text-[13px] leading-relaxed text-black/70 dark:text-white/70">
-                  {item.description}
-                </p>
-              )}
+              {item.description &&
+                (Array.isArray(item.description) ? item.description : [item.description]).map(
+                  (paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className={`${
+                        idx === 0 ? "mt-3" : "mt-2"
+                      } text-xs sm:text-[13px] leading-relaxed text-black/70 dark:text-white/70`}
+                    >
+                      {paragraph}
+                    </p>
+                  )
+                )}
 
               {/* Bullet points */}
               {item.bullets && item.bullets.length > 0 && (
@@ -143,57 +108,67 @@ function TimelineSection({
 
 const EXPERIENCE_ITEMS: TimelineRow[] = [
   {
-    title: "Founder & Full-Stack Developer",
-    date: "Jun 2026 - Aug 2026",
-    subtitle: "Veloce Studio · Freelance, Pune",
-    description:
-      "Running a small freelance studio, taking client projects from the first requirements brief to a production release as a solo developer.",
-    bullets: [
+    title: "Tierce India",
+    date: "May 2026 – Oct 2026",
+    subtitle: "Full Stack Developer Intern · Internship · Remote",
+    description: [
       <>
-        Designed and developed{" "}
-        <a
-          href="#pk-solar-power"
-          className="font-medium text-[#171717] underline decoration-black/35 decoration-dashed underline-offset-4 transition hover:decoration-solid dark:text-white dark:decoration-white/40"
-        >
-          PK Solar Power
-        </a>
-        , a full-stack business website for a rooftop solar installation company – UI design, backend logic and production deployment.
+        Contributed to the development of{" "}
+        <Tooltip content="Visa application and management platform" focusableChild>
+          <a
+            href="https://www.octyraa.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold underline underline-offset-4 text-[#171717] dark:text-white hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB] transition-colors duration-150"
+          >
+            Octyraa
+          </a>
+        </Tooltip>
+        , a visa application and management platform, building role-based dashboards, lead management, customer tracking, and follow-up workflows for agencies, branches, and staff.
       </>,
+      "Implemented RESTful APIs, email OTP authentication, and payment configuration. Gained hands-on experience in translating business requirements into functional software and understanding end-to-end application development.",
+    ],
+  },
+  {
+    title: "Unified Mentor",
+    date: "July 2025 – Oct 2025",
+    subtitle: "Frontend Developer Intern · Internship · Remote",
+    description: [
+      "Developed responsive, user-friendly web interfaces using HTML, CSS, JavaScript, and React. Focused on clean layouts, reusable components, and interactive user experiences.",
+      "Improved frontend responsiveness and usability while strengthening my understanding of modern web development and UI/UX principles.",
     ],
   },
 ];
 
 const EDUCATION_ITEMS: TimelineRow[] = [
   {
-    title: "Bachelor of Engineering (B.E) in Computer Science",
-    date: "Aug 2024 - May 2028",
+    title: "Bachelor of Technology (B.Tech) in Computer Science",
+    date: "Aug 2024 - July 2028",
     active: true,
     subtitle: (
       <div className="flex flex-wrap items-center gap-2">
         <span>
-          <span className="underline decoration-black/30 decoration-dashed underline-offset-4 dark:decoration-white/35">
-            Savitribai Phule Pune University
-          </span>{" "}
-          · Pune
+          <Tooltip
+            content="B.Tech in Computer Science · Gandhinagar"
+            className="underline decoration-black/30 decoration-dashed underline-offset-4 dark:decoration-white/35 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+          >
+            Institute of Advanced Research
+          </Tooltip>{" "}
+          · Gandhinagar
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-2 py-0.5 text-[11px] font-medium text-[#d97706] dark:text-[#fbbf24]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB] dark:border-[#1E3A5F] dark:bg-[#0C1729] dark:text-[#60A5FA]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
           Pursuing
         </span>
       </div>
     ),
     description:
-      "Coursework in CS fundamentals; most of my free time goes into data structures, algorithms and competitive programming.",
+      "Coursework in AI fundamentals; most of my free time goes into data structures, algorithms and competitive programming.",
   },
   {
     title: "Higher Secondary Certificate (HSC)",
     date: "2024",
-    subtitle: "Dr. D. Y. Patil English Medium School and Junior College",
-  },
-  {
-    title: "Secondary School Certificate (SSC)",
-    date: "2022",
-    subtitle: "Dr. Cyrus Poonawalla English Medium School & Junior College",
+    subtitle: "Sapphire Public School , Vadodara",
   },
 ];
 
@@ -201,10 +176,20 @@ export function ExperienceSection() {
   return (
     <TimelineSection
       id="experience"
-      icon={<ToriiIcon />}
+      icon={
+        <Image
+          src="/gloves_no_bg.png"
+          alt=""
+          width={40}
+          height={40}
+          className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 object-contain"
+          aria-hidden="true"
+        />
+      }
       title="Experience"
       items={EXPERIENCE_ITEMS}
       className="mt-25"
+      titleClassName="font-title"
     />
   );
 }
@@ -213,7 +198,16 @@ export function EducationSection() {
   return (
     <TimelineSection
       id="education"
-      icon={<SensuFanIcon />}
+      icon={
+        <Image
+          src="/hat_no_bg.png"
+          alt=""
+          width={40}
+          height={40}
+          className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 object-contain"
+          aria-hidden="true"
+        />
+      }
       title="Education"
       items={EDUCATION_ITEMS}
       className="mt-25 pb-16"

@@ -10,6 +10,11 @@ import { ProjectsSection } from "@/components/ProjectsSection";
 import { FreelanceSection } from "@/components/FreelanceSection";
 import { ExperienceSection, EducationSection } from "@/components/ExperienceEducationSection";
 import { GitHubActivitySection } from "@/components/GitHubActivitySection";
+import { WhereToFindMeSection } from "@/components/WhereToFindMeSection";
+import { ToolsQuoteSection } from "@/components/ToolsQuoteSection";
+import { Tooltip } from "@/components/Tooltip";
+import { FooterSection } from "@/components/FooterSection";
+import { PortfolioDock } from "@/components/PortfolioDock";
 import SpecularButton from "@/components/SpecularButton";
 
 const ROLES = [
@@ -17,14 +22,14 @@ const ROLES = [
   "Full-Stack Developer",
   "Competitive Programmer",
   "Extension Builder",
-  "CS Undergrad",
+  "CS Undergraduate",
 ];
 
 const SOCIAL_LINKS = [
-  { href: "#github", label: "GitHub", tooltip: "GitHub", Icon: GitHubIcon },
-  { href: "#linkedin", label: "LinkedIn", tooltip: "LinkedIn", Icon: LinkedInIcon },
-  { href: "#x", label: "X", tooltip: "X", Icon: XIcon },
-  { href: "mailto:hello@example.com", label: "Email", tooltip: "hello@example.com", Icon: EmailIcon },
+  { href: "https://github.com/sujalshah593", label: "GitHub", tooltip: "GitHub", Icon: GitHubIcon },
+  { href: "https://www.linkedin.com/in/sujal-shah13/", label: "LinkedIn", tooltip: "LinkedIn", Icon: LinkedInIcon },
+  { href: "https://x.com/Sujal_Shah0098", label: "X", tooltip: "X", Icon: XIcon },
+  { href: "mailto:sujalshah593@gmail.com", label: "Email", tooltip: "sujalshah593@gmail.com", Icon: EmailIcon },
 ];
 
 export function PortfolioSection() {
@@ -68,7 +73,7 @@ export function PortfolioSection() {
   return (
     <section
       id="portfolio"
-      className="w-full min-h-dvh flex flex-col justify-center bg-[#fafafa] text-[#171717] dark:bg-[#000000] dark:text-[#e5e7eb] px-5 py-2"
+      className="w-full min-h-dvh flex flex-col justify-center text-[#171717] dark:text-[#e5e7eb] px-5 py-2"
     >
       <div className="mx-auto w-full max-w-[700px]">
         {/* Upper video banner */}
@@ -87,39 +92,39 @@ export function PortfolioSection() {
 
           {/* Avatar + controls row */}
           <div className="relative z-10 flex items-end justify-between px-4 sm:px-5">
-            <div className="flex items-end gap-2.5">
-              {/* "Hire me" annotation */}
-              <div className="hidden sm:flex flex-col items-end -ml-16 mb-3 text-black/80 dark:text-white/85 select-none">
-                <span className="font-handwriting text-xl font-medium -rotate-6 leading-none -translate-y-1.5 mb-0.5">
-                  Hire me
-                </span>
+            {/* "Hire me" annotation (separate divs for text & arrow, positioned outside left edge) */}
+            <div className="pointer-events-none hidden sm:block absolute -left-21 bottom-6 z-20 select-none text-black/80 dark:text-white/85">
+              <div className="font-handwriting text-3xl font-medium -rotate-14 leading-none">
+                Hire me
+              </div>
+              <div className="mt-0.5 translate-x-9">
                 <svg
-                  viewBox="0 0 46 32"
-                  className="w-9 h-6 text-black/75 dark:text-white/80 mt-0.5"
+                  viewBox="0 0 80 70"
+                  className="w-16 h-14 text-black/75 dark:text-white/80"
                   fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <path
-                    d="M6 3 C 6 20, 20 26, 40 24"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <path
-                    d="M34 19.5 L 41 24 L 34.5 28.5"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                  <path d="M10 4c-6 22 0 46 52 54" />
+                  <path d="m52 50 11 8-12 5" />
                 </svg>
               </div>
+            </div>
 
+            <div className="flex items-end gap-2.5">
               {/* Circular profile avatar */}
               <div className="-mt-10 sm:-mt-12 h-20 w-20 sm:h-24 sm:w-24 rounded-full border-4 border-[#fafafa] dark:border-[#000000] bg-[#e5e7eb] dark:bg-[#14171c] overflow-hidden flex items-center justify-center shadow-lg">
-                <span className="font-heading text-xl sm:text-2xl text-[#3b82f6]">
-                  SS
-                </span>
+                <Image
+                  src="/profile.jpg"
+                  alt="Sujal Shah"
+                  width={96}
+                  height={96}
+                  priority
+                  className="h-full w-full object-cover object-[50%_30%]"
+                />
               </div>
 
               {/* Small circular icon buttons */}
@@ -220,34 +225,90 @@ export function PortfolioSection() {
 
           <div className="mt-3.5 space-y-2.5 text-[13.5px] sm:text-[14.5px] leading-[2] text-black/70 dark:text-white/75">
             <p>
-              Hey! I&apos;m <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">Sumeet</span> — a{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">full-stack developer</span> and CS undergrad at{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">SPPU</span> who loves{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">shipping products</span> end to end. I build web apps with{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">Next.js</span>, make{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">Chrome extensions</span> that fix my own annoyances, and run{" "}
-              <span className="text-[#171717] dark:text-white font-medium">Veloce Studio</span>, taking client work from brief to production.
+              Hey! I&apos;m{" "}
+              <Tooltip
+                content="Sujal Shah · Gandhinagar, India"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                Sujal Shah
+              </Tooltip>{" "}
+              — a{" "}
+              <Tooltip
+                content="Building frontend and backend applications"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                full-stack developer
+              </Tooltip>
+              ,{" "}
+              <Tooltip
+                content="Exploring LLMs, RAG & AI engineering"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                AI learner
+              </Tooltip>
+              , and Computer Engineering (AI) undergrad at{" "}
+              <Tooltip
+                content="Institute of Advanced Research · B.Tech CE (AI) · 2028"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                IAR, Gandhinagar
+              </Tooltip>
+              . I start by understanding the client&apos;s business challenges, then design, develop, and deliver{" "}
+              <Tooltip
+                content="Tailored web apps, APIs & full-stack products"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                custom software solutions
+              </Tooltip>{" "}
+              tailored to their needs.
             </p>
             <p>
-              When I step away from the editor, you&apos;ll probably find me in a{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">CodeChef Starters</span> round, keeping my{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">LeetCode streak</span> alive, or diving into another DSA rabbit hole on{" "}
-              <span className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30">CrackAlgo</span>.
+              I spent six months at{" "}
+              <Tooltip
+                content="Full Stack Developer Intern · 6 months"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                Tierce India
+              </Tooltip>{" "}
+              as a full-stack development intern, working on real-world software. These days, I&apos;m exploring{" "}
+              <Tooltip
+                content="Making language models faster and more efficient"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                LLM inference optimization
+              </Tooltip>
+              ,{" "}
+              <Tooltip
+                content="Building systems that automate tasks"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                AI agents
+              </Tooltip>
+              , and{" "}
+              <Tooltip
+                content="Finding relevant information for AI-generated answers"
+                className="text-[#171717] dark:text-white underline underline-offset-4 decoration-black/25 dark:decoration-white/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB]"
+              >
+                retrieval systems
+              </Tooltip>
+              , alongside building products and taking on freelance projects.
             </p>
           </div>
 
           <p className="mt-3.5 text-[12px] leading-relaxed text-black/50 dark:text-white/45">
-            sumeetdk · Pune, India · B.E. Computer Science, SPPU (2028) · CrackAlgo: 1,000+ users · CodeChef 3★ (1608) · Open to software engineering internships &amp; remote roles
+            sujalshah593 · Gandhinagar, India · B.Tech Computer Engineering (AI), IAR (2028) · 96 LeetCode Problems Solved · Open to Internships, Freelance &amp; Remote Opportunities.
           </p>
 
           <p className="mt-2.5 text-[13px] sm:text-sm text-black/65 dark:text-white/70">
             Get my formal resume{" "}
-            <a
-              href="#contact"
-              className="text-[#171717] dark:text-white font-medium underline underline-offset-4 decoration-black/30 hover:decoration-black dark:decoration-white/40 dark:hover:decoration-white"
-            >
-              here.
-            </a>
+            <Tooltip content="Jump to contact to request my resume" focusableChild>
+              <a
+                href="#contact"
+                className="text-[#171717] dark:text-white font-medium underline underline-offset-4 decoration-black/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:decoration-white/40 dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB] transition-colors duration-150"
+              >
+                here.
+              </a>
+            </Tooltip>
           </p>
 
           <div id="contact" className="mt-7 flex flex-wrap items-center justify-between gap-3">
@@ -325,8 +386,12 @@ export function PortfolioSection() {
           <ExperienceSection />
           <EducationSection />
           <GitHubActivitySection username="sujalshah593" />
+          <WhereToFindMeSection />
+          <ToolsQuoteSection />
         </div>
       </div>
+      <FooterSection />
+      <PortfolioDock />
     </section>
   );
 }

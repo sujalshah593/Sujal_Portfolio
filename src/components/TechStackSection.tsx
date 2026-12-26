@@ -363,7 +363,7 @@ export function TechStackSection() {
       : TECH_ITEMS.filter((item) => item.category === selectedCategory);
 
   return (
-    <div className="mt-32">
+    <div id="tech-stack" className="mt-32">
       {/* Header row */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -380,7 +380,7 @@ export function TechStackSection() {
           <h2 className="font-title text-2xl sm:text-[36px] font-semibold tracking-tight text-[#171717] dark:text-[#f5f0e6]">
             Tech Stack
           </h2>
-          <span className="font-handwriting hidden sm:inline-block -rotate-6 -translate-y-2 ml-1 text-sm sm:text-base text-[#ef4444]/85 select-none">
+          <span className="font-handwriting hidden sm:inline-block -rotate-6 -translate-y-2 ml-1 text-sm sm:text-base text-[#60A5FA]/85 select-none">
             ( hover to play )
           </span>
         </div>

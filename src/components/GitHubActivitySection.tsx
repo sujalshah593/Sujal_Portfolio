@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface ContributionDay {
@@ -39,11 +40,11 @@ interface HoveredDay {
 }
 
 const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "bg-[#e7e4de] dark:bg-[#1f1916] text-[#171717] dark:text-white/95",
-  1: "bg-[#5c1a16] text-white/95",
-  2: "bg-[#99261b] text-white/95",
-  3: "bg-[#d94814] text-white/95",
-  4: "bg-[#f5820d] text-white/95",
+  0: "bg-[#e7e4de] dark:bg-[#202020] text-[#171717] dark:text-white/95",
+  1: "bg-[#172554] text-white/95",
+  2: "bg-[#1E40AF] text-white/95",
+  3: "bg-[#2563EB] text-white/95",
+  4: "bg-[#60A5FA] text-[#0f172a]",
 };
 
 const MONTH_NAMES = [
@@ -62,6 +63,15 @@ const MONTH_NAMES = [
 ];
 
 const REFRESH_INTERVAL_MS = 15 * 60 * 1000;
+const VISIBILITY_REFETCH_COOLDOWN_MS = 5 * 60 * 1000;
+
+function isRateLimited(res: Response): boolean {
+  return (
+    res.status === 403 ||
+    res.status === 429 ||
+    res.headers.get("x-ratelimit-remaining") === "0"
+  );
+}
 
 function formatRelativeTime(isoDate: string): string {
   const diffMs = Math.max(0, Date.now() - new Date(isoDate).getTime());
@@ -168,29 +178,6 @@ function buildCalendarWeeks(sorted: ContributionDay[]) {
   return { weeks, monthLabels };
 }
 
-function BonsaiIcon() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-9 w-9 sm:h-10 sm:w-10 shrink-0" aria-hidden="true">
-      {/* Pot */}
-      <path d="M12 34h24l-2.5 7H14.5L12 34Z" fill="#e5e0d5" stroke="#3b2f2f" strokeWidth="1.5" strokeLinejoin="round" />
-      <rect x="10.5" y="32" width="27" height="3" rx="1" fill="#c2410c" stroke="#3b2f2f" strokeWidth="1.3" />
-      {/* Trunk & branches */}
-      <path
-        d="M24 32c0-4-3-6-2.5-10 .4-3.2 4-5.5 7-7M22 25c-4-1-6.5-3.5-8-6M23.5 21c-2.5-2.5-3-5-2-8"
-        fill="none"
-        stroke="#78350f"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      {/* Foliage pads */}
-      <ellipse cx="14" cy="18" rx="6.5" ry="4" fill="#dc2626" />
-      <ellipse cx="22.5" cy="12" rx="7.5" ry="4.5" fill="#ef4444" />
-      <ellipse cx="32" cy="16" rx="6.5" ry="4" fill="#b91c1c" />
-      <ellipse cx="28" cy="21.5" rx="5" ry="3" fill="#dc2626" />
-    </svg>
-  );
-}
-
 export function GitHubActivitySection({
   username = "sujalshah593",
 }: {
@@ -206,16 +193,33 @@ export function GitHubActivitySection({
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const inFlightRef = useRef(false);
+  const lastFetchAtRef = useRef(0);
 
   const fetchActivity = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    lastFetchAtRef.current = Date.now();
     try {
       const [contribRes, eventsRes, reposRes] = await Promise.allSettled([
-        fetch(`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`),
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/events/public`),
-        fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=created&per_page=100`),
+        fetch(
+          `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
+          { cache: "no-store" }
+        ),
+        fetch(
+          `https://api.github.com/users/${encodeURIComponent(username)}/events/public`,
+          { cache: "no-store" }
+        ),
+        fetch(
+          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=created&per_page=100`,
+          { cache: "no-store" }
+        ),
       ]);
 
       if (contribRes.status !== "fulfilled" || !contribRes.value.ok) {
+        if (contribRes.status === "fulfilled" && isRateLimited(contribRes.value)) {
+          throw new Error("GitHub rate limit reached. Showing last loaded activity.");
+        }
         throw new Error("Could not load GitHub contribution data.");
       }
 
@@ -223,7 +227,8 @@ export function GitHubActivitySection({
       const days = Array.isArray(contribJson.contributions) ? contribJson.contributions : [];
       setContributions(days);
       setApiTotal(contribJson.total?.lastYear);
-      setError(null);
+
+      let partialError: string | null = null;
 
       // Optional GitHub API: Last push event
       let pushInfo: LastPushInfo | null = null;
@@ -241,6 +246,10 @@ export function GitHubActivitySection({
             };
           }
         }
+      } else if (eventsRes.status === "fulfilled" && isRateLimited(eventsRes.value)) {
+        partialError = "GitHub rate limit reached. Showing last loaded details.";
+      } else {
+        partialError = "Could not refresh latest GitHub events.";
       }
 
       // Optional GitHub API: New repos map (and fallback for last push if events empty)
@@ -273,14 +282,21 @@ export function GitHubActivitySection({
             };
           }
         }
+      } else if (reposRes.status === "fulfilled" && isRateLimited(reposRes.value)) {
+        partialError = "GitHub rate limit reached. Showing last loaded details.";
+      } else if (!partialError) {
+        partialError = "Could not refresh latest GitHub repositories.";
       }
 
       if (pushInfo) {
         setLastPush(pushInfo);
       }
+
+      setError(partialError);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load GitHub activity.");
     } finally {
+      inFlightRef.current = false;
       setLoading(false);
     }
   }, [username]);
@@ -292,9 +308,19 @@ export function GitHubActivitySection({
     const interval = window.setInterval(() => {
       void fetchActivity();
     }, REFRESH_INTERVAL_MS);
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastFetchAtRef.current >= VISIBILITY_REFETCH_COOLDOWN_MS
+      ) {
+        void fetchActivity();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
       window.clearTimeout(initialTimer);
       window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [fetchActivity]);
 
@@ -347,8 +373,15 @@ export function GitHubActivitySection({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <BonsaiIcon />
-            <h2 className="font-mincho italic text-2xl sm:text-[38px] font-normal tracking-tight text-[#171717] dark:text-[#f5f0e6]">
+            <Image
+              src="/worldcup_trophy_no_bg.png"
+              alt=""
+              width={64}
+              height={64}
+              className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 object-contain"
+              aria-hidden="true"
+            />
+            <h2 className="font-title  text-2xl sm:text-[38px] font-bold tracking-tight text-[#171717] dark:text-[#f5f0e6]">
               GitHub Activity
             </h2>
           </div>
@@ -409,11 +442,19 @@ export function GitHubActivitySection({
       {/* Stats + Calendar */}
       {!loading && contributions.length > 0 && (
         <>
+          {error && (
+            <p
+              role="status"
+              className="mt-3 text-xs text-amber-700 dark:text-amber-400/90"
+            >
+              {error}
+            </p>
+          )}
           {/* 4 Stat Columns */}
           <div className="mt-8 grid grid-cols-2 border-black/10 dark:border-white/10 lg:grid-cols-4 lg:divide-x lg:divide-black/10 dark:lg:divide-white/10">
             <div className="border-b border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-b-0 lg:border-r-0">
               <p className="text-xs text-black/50 dark:text-white/50">Longest streak</p>
-              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-normal text-[#171717] dark:text-[#f5f0e6]">
+              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.longestStreak}{" "}
                 <span className="font-sans text-xs text-black/50 dark:text-white/50">days</span>
               </p>
@@ -421,21 +462,21 @@ export function GitHubActivitySection({
 
             <div className="border-b border-black/10 py-3 pl-4 dark:border-white/10 lg:border-b-0 lg:px-6">
               <p className="text-xs text-black/50 dark:text-white/50">Active days</p>
-              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-normal text-[#171717] dark:text-[#f5f0e6]">
+              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.activeDays}
               </p>
             </div>
 
             <div className="border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-r-0 lg:px-6">
               <p className="text-xs text-black/50 dark:text-white/50">Busiest day</p>
-              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-normal text-[#171717] dark:text-[#f5f0e6]">
+              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.busiestDay}
               </p>
             </div>
 
             <div className="py-3 pl-4 lg:pl-6">
               <p className="text-xs text-black/50 dark:text-white/50">Total contributions</p>
-              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-normal text-[#171717] dark:text-[#f5f0e6]">
+              <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.totalContributions.toLocaleString()}
               </p>
             </div>

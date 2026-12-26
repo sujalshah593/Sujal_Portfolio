@@ -53,9 +53,13 @@ function ProjectTechIcon({
 
 /** Shared card used for both Projects and Freelance Work sections. */
 export function ProjectCard({ project }: { project: ProjectItem }) {
+  const isExternal = project.href.startsWith("http");
+
   return (
     <a
       href={project.href}
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
       data-cursor="pointer"
       className="group/card block"
     >
@@ -88,7 +92,7 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
       {/* Footer details */}
       <div className="mt-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-title text-lg sm:text-xl font-normal text-[#171717] dark:text-[#f5f0e6]">
+          <h3 className="font-title text-lg sm:text-xl font-bold text-[#171717] dark:text-[#f5f0e6]">
             {project.title}
           </h3>
           <svg
@@ -126,8 +130,8 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
             ) : null}
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f59e0b]/30 bg-[#f59e0b]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#d97706] dark:text-[#fbbf24]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-0.5 text-[11px] font-medium text-[#2563EB] dark:border-[#1E3A5F] dark:bg-[#0C1729] dark:text-[#60A5FA]">
+            <span className="h-1.5 w-1.5 rounded-lg bg-[#3B82F6]" />
             {project.status}
           </span>
         </div>

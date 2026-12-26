@@ -418,12 +418,14 @@ export const createAnimation = (
       name: `${variant}-${start}${blur ? "-blur" : ""}`,
       css: `
        ::view-transition-group(root) {
-        animation-duration: 0.7s;
+        animation-duration: 1.4s;
         animation-timing-function: var(--expo-out);
       }
 
       ::view-transition-new(root) {
         animation-name: reveal-light${blur ? "-blur" : ""};
+        animation-duration: 1.4s;
+        animation-timing-function: var(--expo-out);
         ${blur ? "filter: blur(2px);" : ""}
       }
 
@@ -434,6 +436,8 @@ export const createAnimation = (
       }
       .dark::view-transition-new(root) {
         animation-name: reveal-dark${blur ? "-blur" : ""};
+        animation-duration: 1.4s;
+        animation-timing-function: var(--expo-out);
         ${blur ? "filter: blur(2px);" : ""}
       }
 

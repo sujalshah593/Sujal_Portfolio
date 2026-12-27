@@ -1,139 +1,56 @@
-"use client";
+const ivory = "#fff3d8";
+const navy = "#101d36";
+const blue = "#1557e8";
 
-import { useEffect, useRef, useState } from "react";
+// The hotspot is specified in CSS pixels relative to each SVG's top left.
+function cursor(size: number, x: number, y: number, shapes: string) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32" stroke-linejoin="round" stroke-linecap="round">${shapes}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${x} ${y}`;
+}
 
-const INTERACTIVE_SELECTOR = 'a, button, [role="button"], svg, [data-cursor="pointer"]';
-const BASE_SIZE = 56;
-const NORMAL_SCALE = 14 / BASE_SIZE; // 0.25 -> 14px
-const HOVER_SCALE = 1; // 56px
+const arrow = "M2 2L27 17L17 18.5L22 27L16 30L11 21L3 28Z";
+const seam = cursor(26, 2, 2, `
+  <path d="${arrow}" fill="#991c29" stroke="${navy}" stroke-width="3.4"/>
+  <path d="${arrow}" fill="#991c29" stroke="${ivory}" stroke-width="1.9"/>
+  <path d="M4 15Q10 14 14 10M4 19Q13 17 17 12" stroke="${ivory}" stroke-width="1.35" stroke-dasharray="1.45 2.1" fill="none"/>
+`);
+
+const glove = cursor(30, 11, 2, `
+  <g stroke="${navy}" stroke-width="1.1" fill="${ivory}">
+    <path d="M9 26L2 17Q1 13 5 14L9 18V4Q9 0 13 2L14 4V12Q16 8 19 11Q22 9 24 13Q29 11 29 16L27 23L25 26Z"/>
+    <path d="M9 12Q11 10 14 12L15 17L10 18Z M14 12Q17 10 19 11L20 17L15 17Z M19 12L24 12L25 17L20 17Z M24 13Q28 11 29 15L28 18L25 18Z" fill="${blue}"/>
+    <path d="M10 7H13M9 18L7 20M15 17L16 23M20 17L20 23M25 17L24 23" stroke-width=".85"/>
+    <rect x="9" y="25" width="17" height="6" rx="1.5" fill="${blue}"/>
+    <path d="M21 27H25V29H21Z" fill="#d63335" stroke="none"/>
+  </g>
+`);
+
+const corners = "M3 10V3H10M22 3H29V10M29 22V29H22M10 29H3V22";
+const hawkEye = cursor(32, 16, 16, `
+  <path d="${corners}" fill="none" stroke="${ivory}" stroke-width="3.7"/>
+  <path d="${corners}" fill="none" stroke="${blue}" stroke-width="2.5"/>
+  <circle cx="16" cy="16" r="6.4" fill="#bc2633" stroke="${ivory}" stroke-width="1.1"/>
+  <path d="M11 18Q16 16 18 11M14 21Q19 18 21 14" stroke="${ivory}" fill="none" stroke-dasharray="1.3 1.7"/>
+`);
+
+// Use native cursor inheritance so nested SVGs keep their control's cursor.
+// Escaped Tailwind group/card identifies the shared grid and list card root.
+const styles = `
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+    html, body { cursor: ${seam}, auto; }
+    :is(a[href], button, summary, [role="button"], [role="link"], [data-cursor="pointer"], .cursor-pointer, label[for], select, input:is([type="submit"], [type="button"], [type="checkbox"], [type="radio"])) {
+      cursor: ${glove}, pointer;
+    }
+    .group\\/card, .group\\/card :is(a[href], [data-cursor="pointer"]):not([aria-label]) {
+      cursor: ${hawkEye}, crosshair;
+    }
+    :is(input:not([type]),input[type="text"],input[type="email"],input[type="search"],input[type="password"],input[type="tel"],input[type="url"],input[type="number"],textarea,[contenteditable="true"],[contenteditable="true"] *) {
+      cursor: text;
+    }
+    :disabled, [aria-disabled="true"] { cursor: not-allowed !important; }
+  }
+`;
 
 export function CustomCursor() {
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    const finePointerQuery = window.matchMedia("(any-pointer: fine)");
-
-    const updateEnabled = () => {
-      const isFinePointer = finePointerQuery.matches;
-      setEnabled(isFinePointer);
-      document.documentElement.classList.toggle("custom-cursor-enabled", isFinePointer);
-      document.documentElement.style.cursor = isFinePointer ? "none" : "";
-      document.body.style.cursor = isFinePointer ? "none" : "";
-    };
-
-    updateEnabled();
-    finePointerQuery.addEventListener("change", updateEnabled);
-
-    return () => {
-      finePointerQuery.removeEventListener("change", updateEnabled);
-      document.documentElement.classList.remove("custom-cursor-enabled");
-      document.documentElement.style.cursor = "";
-      document.body.style.cursor = "";
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!enabled) return;
-
-    const cursorEl = cursorRef.current;
-    if (!cursorEl) return;
-
-    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    let targetX = -100;
-    let targetY = -100;
-    let currentX = -100;
-    let currentY = -100;
-    let currentScale = NORMAL_SCALE;
-    let targetScale = NORMAL_SCALE;
-    let visible = false;
-    let rafId = 0;
-
-    const applyTransform = () => {
-      const offset = BASE_SIZE / 2;
-      cursorEl.style.transform = `translate3d(${currentX - offset}px, ${currentY - offset}px, 0) scale(${currentScale})`;
-      cursorEl.style.opacity = visible ? "1" : "0";
-    };
-
-    const tick = () => {
-      const noDelay = reducedMotionQuery.matches;
-      const posEase = noDelay ? 1 : 0.2;
-      const scaleEase = noDelay ? 1 : 0.18;
-
-      currentX += (targetX - currentX) * posEase;
-      currentY += (targetY - currentY) * posEase;
-      currentScale += (targetScale - currentScale) * scaleEase;
-
-      applyTransform();
-
-      const dx = Math.abs(targetX - currentX);
-      const dy = Math.abs(targetY - currentY);
-      const ds = Math.abs(targetScale - currentScale);
-
-      if (!noDelay && (dx > 0.05 || dy > 0.05 || ds > 0.001)) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        currentX = targetX;
-        currentY = targetY;
-        currentScale = targetScale;
-        applyTransform();
-        rafId = 0;
-      }
-    };
-
-    const scheduleTick = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(tick);
-      }
-    };
-
-    const onMouseMove = (event: MouseEvent) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-
-      if (!visible) {
-        currentX = targetX;
-        currentY = targetY;
-        visible = true;
-      }
-
-      const target = event.target instanceof Element ? event.target : null;
-      const isInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
-      targetScale = isInteractive ? HOVER_SCALE : NORMAL_SCALE;
-
-      scheduleTick();
-    };
-
-    const onMouseLeave = () => {
-      visible = false;
-      applyTransform();
-    };
-
-    const onMouseEnter = () => {
-      visible = true;
-      scheduleTick();
-    };
-
-    window.addEventListener("mousemove", onMouseMove, { passive: true });
-    document.addEventListener("mouseleave", onMouseLeave);
-    document.addEventListener("mouseenter", onMouseEnter);
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseleave", onMouseLeave);
-      document.removeEventListener("mouseenter", onMouseEnter);
-    };
-  }, [enabled]);
-
-  if (!enabled) return null;
-
-  return (
-    <div
-      ref={cursorRef}
-      aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[99999] h-[56px] w-[56px] rounded-full bg-white opacity-0 mix-blend-difference will-change-transform"
-    />
-  );
+  return <style>{styles}</style>;
 }

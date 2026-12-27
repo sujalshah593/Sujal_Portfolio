@@ -38,7 +38,7 @@ const hinaMincho = Hina_Mincho({
 });
 
 export const metadata: Metadata = {
-  title: "Portfolio",
+  title: "Sujal Shah",
   description: "Interactive portfolio",
 };
 

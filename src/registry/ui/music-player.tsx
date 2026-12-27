@@ -74,6 +74,9 @@ function MiniWaveform({ playing }: { playing: boolean }) {
 
 export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const dragOffsetRef = useRef({ x: 0, y: 0 });
+  const suppressClickRef = useRef(false);
   const isSeekingRef = useRef(false);
   const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const lastActiveBarRef = useRef(-1);
@@ -338,14 +341,105 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
     [muted]
   );
 
+  const clampOffset = useCallback((x: number, y: number) => {
+    const el = playerContainerRef.current;
+    if (!el || typeof window === "undefined") return { x, y };
+    const rect = el.getBoundingClientRect();
+    const baseLeft = rect.left - dragOffsetRef.current.x;
+    const baseTop = rect.top - dragOffsetRef.current.y;
+    const margin = 8;
+    const minX = margin - baseLeft;
+    const maxX = Math.max(minX, window.innerWidth - rect.width - margin - baseLeft);
+    const minY = margin - baseTop;
+    const maxY = Math.max(minY, window.innerHeight - rect.height - margin - baseTop);
+    return {
+      x: Math.min(maxX, Math.max(minX, x)),
+      y: Math.min(maxY, Math.max(minY, y)),
+    };
+  }, []);
+
+  const applyOffset = useCallback((x: number, y: number) => {
+    dragOffsetRef.current = { x, y };
+    if (playerContainerRef.current) {
+      playerContainerRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncBounds = () => {
+      const clamped = clampOffset(dragOffsetRef.current.x, dragOffsetRef.current.y);
+      if (clamped.x !== dragOffsetRef.current.x || clamped.y !== dragOffsetRef.current.y) {
+        applyOffset(clamped.x, clamped.y);
+      }
+    };
+    const raf = window.requestAnimationFrame(syncBounds);
+    window.addEventListener("resize", syncBounds, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.removeEventListener("resize", syncBounds);
+    };
+  }, [expanded, clampOffset, applyOffset]);
+
+  const handleDragPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('input[type="range"], [role="slider"]')) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const originX = dragOffsetRef.current.x;
+      const originY = dragOffsetRef.current.y;
+      let dragged = false;
+
+      const onMove = (moveEvent: PointerEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        if (!dragged && Math.hypot(dx, dy) > 5) {
+          dragged = true;
+          suppressClickRef.current = true;
+        }
+        if (dragged) {
+          const clamped = clampOffset(originX + dx, originY + dy);
+          applyOffset(clamped.x, clamped.y);
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (dragged) {
+          window.setTimeout(() => {
+            suppressClickRef.current = false;
+          }, 0);
+        }
+      };
+
+      window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    },
+    [applyOffset, clampOffset]
+  );
+
   const progress =
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
   const progressRatio = progress / 100;
 
   return (
     <div
+      ref={playerContainerRef}
       data-music-player="true"
-      className={`fixed top-3 left-3 z-50 sm:top-4 sm:left-4 max-w-[calc(100vw-1.5rem)] ${className}`.trim()}
+      onPointerDown={handleDragPointerDown}
+      onClickCapture={(e) => {
+        if (suppressClickRef.current) {
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClickRef.current = false;
+        }
+      }}
+      className={`fixed top-3 left-3 z-50 sm:top-4 sm:left-4 max-w-[calc(100vw-1.5rem)] select-none touch-none cursor-grab active:cursor-grabbing ${className}`.trim()}
     >
       {/* Single persistent audio instance — never auto-plays on load */}
       <audio ref={audioRef} src={track.src} preload="none" />

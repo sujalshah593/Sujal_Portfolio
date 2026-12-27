@@ -184,7 +184,7 @@ export function PortfolioSection() {
               </div>
               <div className="mt-0.5 translate-x-9">
                 <svg
-                  viewBox="0 0 80 70"
+                  viewBox="0 0 80 60"
                   className="w-16 h-14 text-black/75 dark:text-white/80"
                   fill="none"
                   stroke="currentColor"
@@ -240,10 +240,38 @@ export function PortfolioSection() {
               </div>
             </div>
 
-            <div className="mb-1.5 text-right ">
-              <span className="font-handwriting text-base sm:text-lg text-black/80 dark:text-white/85 border-b border-black/25 dark:border-white/30 pb-0.5">
-                Available for freelance
-              </span>
+            <div className="mb-1.5 text-right">
+              <button
+                type="button"
+                data-cursor="pointer"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-book-call"))}
+                className="group inline-flex items-center gap-1.5 font-handwriting text-base sm:text-lg text-black/80 dark:text-white/85 transition-colors hover:text-[#3b82f6] dark:hover:text-[#60a5fa]"
+                aria-label="Available for freelance — click to book a call"
+              >
+                <span className="border-b border-black/25 dark:border-white/30 group-hover:border-[#3b82f6]/60 dark:group-hover:border-[#60a5fa]/60 pb-0.5 transition-colors">
+                  Available for freelance
+                </span>
+                <svg
+                  viewBox="0 0 34 22"
+                  fill="none"
+                  className="h-5 w-7 shrink-0 text-[#3b82f6] dark:text-[#60a5fa] transition-transform duration-200 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 11.2C11.5 10.7 21.5 10.9 30.5 11"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M25 6C27.4 8.2 29.6 9.8 31 11C29.4 12.3 27.2 14.1 25 16"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
         </div>

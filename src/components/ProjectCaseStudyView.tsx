@@ -99,16 +99,6 @@ export function ProjectCaseStudyView({ study }: { study: ProjectCaseStudy }) {
               {study.tagline}
             </p>
 
-            <p className="mt-3 text-xs text-black/50 dark:text-white/50">
-              Designed and built by{" "}
-              <Link
-                href="/"
-                className="text-[#171717] underline underline-offset-4 decoration-black/25 hover:decoration-black dark:text-white dark:decoration-white/30 dark:hover:decoration-white"
-              >
-                Sujal Shah
-              </Link>
-            </p>
-
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {study.visitUrl ? (
                 <a

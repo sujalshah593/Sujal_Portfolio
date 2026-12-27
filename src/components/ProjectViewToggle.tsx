@@ -13,7 +13,7 @@ const VIEW_OPTIONS: Array<{
     label: "List",
     ariaLabel: "List view",
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
         <path d="M3 5h14M3 10h14M3 15h14" strokeLinecap="round" />
       </svg>
     ),
@@ -23,11 +23,11 @@ const VIEW_OPTIONS: Array<{
     label: "Grid",
     ariaLabel: "Grid view",
     icon: (
-      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <rect x="3" y="3" width="5.5" height="5.5" rx="1" />
-        <rect x="11.5" y="3" width="5.5" height="5.5" rx="1" />
-        <rect x="3" y="11.5" width="5.5" height="5.5" rx="1" />
-        <rect x="11.5" y="11.5" width="5.5" height="5.5" rx="1" />
+      <svg viewBox="0 0 20 20" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <rect x="3" y="3" width="6.5" height="6.5" rx="1" />
+        <rect x="11.5" y="3" width="6.5" height="6.5" rx="1" />
+        <rect x="3" y="11.5" width="6.5" height="6.5" rx="1" />
+        <rect x="11.5" y="11.5" width="6.5" height="6.5" rx="1" />
       </svg>
     ),
   },

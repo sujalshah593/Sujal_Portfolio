@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import Dock, { type DockItemData } from "@/components/Dock";
+import { usePageTransition } from "@/components/PageTransition";
 const SayHiDialog = dynamic(
   () => import("@/components/SayHiDialog").then((m) => m.SayHiDialog),
   { ssr: false }
@@ -32,7 +33,7 @@ const scrollToId = (id?: string) => {
 
 export function PortfolioDock() {
   const pathname = usePathname();
-  const router = useRouter();
+  const { navigateWithTransition } = usePageTransition();
   const { resolvedTheme } = useTheme();
   const { toggleTheme } = useThemeToggle({ variant: "circle", start: "center" });
   const [isContactOpen, setIsContactOpen] = useState(false);
@@ -76,7 +77,7 @@ export function PortfolioDock() {
 
   const navigateToSection = (id?: string) => {
     if (pathname !== "/") {
-      router.push(id ? `/#${id}` : "/");
+      navigateWithTransition(id ? `/#${id}` : "/");
       return;
     }
     scrollToId(id);
@@ -144,8 +145,8 @@ export function PortfolioDock() {
       ),
     },
     {
-      label: "Experience",
-      onClick: () => navigateToSection("experience"),
+      label: "Resume",
+      onClick: () => window.open("/Sujal-Shah-Resume.pdf", "_blank", "noopener,noreferrer"),
       icon: (
         <svg
           width="20"
@@ -265,9 +266,12 @@ export function PortfolioDock() {
           setIsContactOpen(true);
         }}
         onNavigateSection={navigateToSection}
-        onNavigateRoute={(path) => router.push(path)}
+        onNavigateRoute={(path) => navigateWithTransition(path)}
       />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-24 [&>*]:pointer-events-auto">
+      <div
+        data-portfolio-dock="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-24 [&>*]:pointer-events-auto"
+      >
           <Dock
           items={items}
           theme={isLight ? "light" : "dark"}

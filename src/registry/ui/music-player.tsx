@@ -344,6 +344,7 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
 
   return (
     <div
+      data-music-player="true"
       className={`fixed top-3 left-3 z-50 sm:top-4 sm:left-4 max-w-[calc(100vw-1.5rem)] ${className}`.trim()}
     >
       {/* Single persistent audio instance — never auto-plays on load */}

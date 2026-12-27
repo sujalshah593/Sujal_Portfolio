@@ -2,17 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { CricketBackground } from "@/components/CricketBackground";
 import { FooterSection } from "@/components/FooterSection";
+import { usePageEntrance } from "@/components/PageTransition";
 import { PortfolioDock } from "@/components/PortfolioDock";
 import { getProjectGithubUrl } from "@/data/projects";
 import type { ProjectCaseStudy } from "@/data/projectCaseStudies";
 
 export function ProjectCaseStudyView({ study }: { study: ProjectCaseStudy }) {
   const [activeSection, setActiveSection] = useState(study.sections[0]?.id ?? "overview");
+  const mainRef = useRef<HTMLElement>(null);
   const githubUrl = getProjectGithubUrl(study.slug);
+
+  usePageEntrance(mainRef);
 
   useEffect(() => {
     const ids = study.sections.map((s) => s.id);
@@ -50,7 +54,7 @@ export function ProjectCaseStudyView({ study }: { study: ProjectCaseStudy }) {
     <div className="relative min-h-screen bg-[#fafafa] text-[#171717] dark:bg-black dark:text-[#f5f0e6]">
       {/* <CricketBackground /> */}
 
-      <main className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-10 pb-20">
+      <main ref={mainRef} className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-6 pt-10 pb-20">
         {/* Breadcrumb */}
         <nav
           aria-label="Breadcrumb"
@@ -81,11 +85,17 @@ export function ProjectCaseStudyView({ study }: { study: ProjectCaseStudy }) {
               <span>{study.eyebrow}</span>
             </div>
 
-            <h1 className="font-title mt-3 text-4xl sm:text-[54px] font-normal leading-[1.05] tracking-tight text-[#171717] dark:text-[#f5f0e6]">
+            <h1
+              data-page-enter="heading"
+              className="font-title mt-3 text-4xl sm:text-[54px] font-normal leading-[1.05] tracking-tight text-[#171717] dark:text-[#f5f0e6]"
+            >
               {study.title}
             </h1>
 
-            <p className="mt-4 max-w-xl text-sm sm:text-[15px] leading-relaxed text-black/70 dark:text-white/75">
+            <p
+              data-page-enter="description"
+              className="mt-4 max-w-xl text-sm sm:text-[15px] leading-relaxed text-black/70 dark:text-white/75"
+            >
               {study.tagline}
             </p>
 

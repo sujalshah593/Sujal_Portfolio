@@ -147,7 +147,17 @@ export function BookCallDialog({ open, onClose, isLight }: BookCallDialogProps) 
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { reservedSlots?: ReservedSlot[] } | null) => {
         if (!active || !data?.reservedSlots) return;
-        setReservedSlots(data.reservedSlots);
+        const nextReserved = data.reservedSlots;
+        setReservedSlots(nextReserved);
+        if (selectedDate && selectedSlot) {
+          const dateIso = toIsoDate(selectedDate);
+          const isTaken = (slot: string) =>
+            nextReserved.some((r) => r.date === dateIso && r.time === slot);
+          if (isTaken(selectedSlot)) {
+            const firstAvailable = TIME_SLOTS.find((slot) => !isTaken(slot));
+            setSelectedSlot(firstAvailable ?? null);
+          }
+        }
       })
       .catch(() => {
         // Keep calendar usable if availability fetch fails
@@ -156,16 +166,7 @@ export function BookCallDialog({ open, onClose, isLight }: BookCallDialogProps) 
     return () => {
       active = false;
     };
-  }, [open]);
-
-  // Clear selected slot if it becomes unavailable due to reservedSlots update
-  useEffect(() => {
-    if (!selectedDate || !selectedSlot) return;
-    if (isSlotUnavailable(selectedDate, selectedSlot)) {
-      const firstAvailable = TIME_SLOTS.find((slot) => !isSlotUnavailable(selectedDate, slot));
-      setSelectedSlot(firstAvailable ?? null);
-    }
-  }, [selectedDate, selectedSlot, isSlotUnavailable]);
+  }, [open, selectedDate, selectedSlot]);
 
   useEffect(() => {
     if (!open) return;

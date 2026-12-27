@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { CricketBackground } from "@/components/CricketBackground";
 import { FooterSection } from "@/components/FooterSection";
+import { usePageEntrance } from "@/components/PageTransition";
 import { PortfolioDock } from "@/components/PortfolioDock";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectViewToggle, type ProjectViewMode } from "@/components/ProjectViewToggle";
@@ -14,6 +15,9 @@ import { FEATURED_PROJECTS, PROJECTS } from "@/data/projects";
 
 export function AllProjectsView() {
   const [view, setView] = useState<ProjectViewMode>("grid");
+  const mainRef = useRef<HTMLElement>(null);
+
+  usePageEntrance(mainRef);
 
   const scrollToProject = (id: string) => {
     const el = document.getElementById(id);
@@ -26,7 +30,7 @@ export function AllProjectsView() {
     <div className="relative min-h-screen bg-[#fafafa] text-[#171717] dark:bg-black dark:text-[#f5f0e6]">
       <CricketBackground />
 
-      <main className="relative z-10 mx-auto w-full max-w-3xl px-4 pt-16 pb-16">
+      <main ref={mainRef} className="relative z-10 mx-auto w-full max-w-3xl px-4 pt-16 pb-16">
         {/* Page Header */}
         <header className="text-left">
           <Link
@@ -38,11 +42,17 @@ export function AllProjectsView() {
             <span>Back home</span>
           </Link>
 
-          <h2 className="font-title mt-5 text-4xl sm:text-[54px] font-semibold  text-[#171717] dark:text-[#f5f0e6]">
+          <h2
+            data-page-enter="heading"
+            className="font-title mt-5 text-4xl sm:text-[54px] font-semibold  text-[#171717] dark:text-[#f5f0e6]"
+          >
             Things I&apos;ve built
           </h2>
 
-          <p className="font-heading mt-4 max-w-2xl text-xs sm:text-sm leading-relaxed text-black/65 dark:text-white/60">
+          <p
+            data-page-enter="description"
+            className="font-heading mt-4 max-w-2xl text-xs sm:text-sm leading-relaxed text-black/65 dark:text-white/60"
+          >
             Projects by Sujal Shah — a collection of full-stack applications, AI-powered
             solutions, client work, and experiments built while learning and exploring new
             technologies.
@@ -113,6 +123,7 @@ export function AllProjectsView() {
               <motion.div
                 key={project.id}
                 id={project.id}
+                data-page-enter="card"
                 layout
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 className="scroll-mt-20"

@@ -939,7 +939,7 @@ export function PlayStorePreloader({
               />
 
               <a
-                href="/resume.pdf"
+                href="/Sujal-Shah-Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group flex flex-1 cursor-pointer flex-col items-center rounded-lg px-2 py-1.5 -my-1.5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1E3A8A]/[0.05] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#60A5FA] dark:hover:bg-white/[0.06]"

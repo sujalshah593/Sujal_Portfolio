@@ -372,7 +372,7 @@ export function PortfolioSection() {
               theme={isLight ? "light" : "dark"}
               items={RESUME_FOLDER_ITEMS}
               onItemClick={() => {
-                window.open("/resume.pdf", "_blank", "noopener,noreferrer");
+                window.open("/Sujal-Shah-Resume.pdf", "_blank", "noopener,noreferrer");
               }}
             />
             <div className="text-xs sm:text-[13px] text-black/60 dark:text-white/65">

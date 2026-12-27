@@ -293,29 +293,52 @@ export function TechStackSection() {
       }
     }
 
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(frequency, now);
+    const masterGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1600, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.045, now + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    masterGain.gain.setValueAtTime(1, now);
+    filter.connect(masterGain);
+    masterGain.connect(ctx.destination);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+    activeGainRef.current = masterGain;
 
-    activeGainRef.current = gain;
-    osc.onended = () => {
-      if (activeGainRef.current === gain) {
-        activeGainRef.current = null;
-      }
-      osc.disconnect();
-      gain.disconnect();
-    };
+    const intervals: [number, number][] = [
+      [frequency, 0.055],
+      [frequency * 1.5, 0.035],
+    ];
+    let remaining = intervals.length;
 
-    osc.start(now);
-    osc.stop(now + 0.09);
+    intervals.forEach(([noteFreq, peak]) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(noteFreq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+      osc.connect(gain);
+      gain.connect(filter);
+
+      osc.onended = () => {
+        osc.disconnect();
+        gain.disconnect();
+        remaining -= 1;
+        if (remaining === 0) {
+          if (activeGainRef.current === masterGain) {
+            activeGainRef.current = null;
+          }
+          filter.disconnect();
+          masterGain.disconnect();
+        }
+      };
+
+      osc.start(now);
+      osc.stop(now + 0.29);
+    });
   };
 
   const playHoverTone = (frequency: number) => {

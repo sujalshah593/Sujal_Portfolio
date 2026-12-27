@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { usePageTransition } from "@/components/PageTransition";
 import { useVisitorCount } from "@/components/PlayStorePreloader";
 import { useScrollReveal } from "@/components/ScrollReveal";
 import {
@@ -22,12 +23,7 @@ const NAV_LINKS = [
   { label: "Resume", id: "education" },
 ];
 
-const PROJECT_LINKS = [
-  { label: "CrackAlgo", href: "#crackalgo" },
-  { label: "Slipstream", href: "#slipstream" },
-  { label: "Monetra", href: "#monetra" },
-  { label: "RefractAI", href: "#refractai" },
-];
+
 
 const SOCIAL_LINKS = [
   {
@@ -135,7 +131,7 @@ function VisitorAvatars() {
 
 export function FooterSection() {
   const pathname = usePathname();
-  const router = useRouter();
+  const { navigateWithTransition } = usePageTransition();
   const visitorCount = useVisitorCount();
   const footerRef = useRef<HTMLElement>(null);
 
@@ -143,7 +139,7 @@ export function FooterSection() {
 
   const handleNavClick = (id: string) => {
     if (pathname !== "/") {
-      router.push(id ? `/#${id}` : "/");
+      navigateWithTransition(id ? `/#${id}` : "/");
       return;
     }
     scrollToSection(id);
@@ -199,18 +195,6 @@ export function FooterSection() {
           ))}
         </nav>
 
-        {/* Project links */}
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-[13px] text-black/55 dark:text-white/55">
-          {PROJECT_LINKS.map((project) => (
-            <a
-              key={project.label}
-              href={project.href}
-              className="transition hover:text-[#171717] dark:hover:text-white"
-            >
-              {project.label}
-            </a>
-          ))}
-        </div>
 
         {/* Social icons */}
         <div data-scroll-reveal="true" className="mt-6 flex items-center justify-center gap-5 text-black/45 dark:text-white/45">

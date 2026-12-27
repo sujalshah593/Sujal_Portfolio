@@ -10,6 +10,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { PlayStorePreloader } from "@/components/PlayStorePreloader";
 import { DeferredShell } from "@/components/DeferredShell";
+import { PageTransitionProvider } from "@/components/PageTransition";
 
 const yuseiMagic = Yusei_Magic({
   weight: "400",
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <PlayStorePreloader>
             <DeferredShell />
-            {children}
+            <PageTransitionProvider>{children}</PageTransitionProvider>
           </PlayStorePreloader>
         </ThemeProvider>
       </body>

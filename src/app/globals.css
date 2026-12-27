@@ -234,3 +234,98 @@ html.sr-ready [data-scroll-reveal]:not([data-sr-revealed="true"]) {
     cursor: move;
   }
 }
+
+/* Circular liquid reveal page transitions (scoped to active page transitions) */
+@keyframes page-liquid-reveal {
+  from {
+    clip-path: circle(0px at var(--pt-x, 50%) var(--pt-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--pt-r, 150vmax) at var(--pt-x, 50%) var(--pt-y, 50%));
+  }
+}
+
+html.page-transitioning::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html.page-transitioning::view-transition-new(root) {
+  animation: page-liquid-reveal 720ms cubic-bezier(0.76, 0, 0.24, 1) both;
+  z-index: 2;
+}
+
+html.page-transitioning [data-portfolio-dock="true"] {
+  view-transition-name: portfolio-dock;
+}
+
+html.page-transitioning [data-music-player="true"] {
+  view-transition-name: portfolio-music-player;
+}
+
+html.page-transitioning::view-transition-group(portfolio-dock),
+html.page-transitioning::view-transition-group(portfolio-music-player) {
+  z-index: 50;
+  animation: none;
+}
+
+html.page-transitioning::view-transition-old(portfolio-dock),
+html.page-transitioning::view-transition-new(portfolio-dock),
+html.page-transitioning::view-transition-old(portfolio-music-player),
+html.page-transitioning::view-transition-new(portfolio-music-player) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.page-transitioning::view-transition-old(root),
+  html.page-transitioning::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/* Minimal, sleek scrollbar for light and dark modes */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #171717 transparent;
+  }
+
+  html.dark {
+    scrollbar-color: #ffffff transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(23, 23, 23, 0.75);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #171717;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #ffffff;
+}

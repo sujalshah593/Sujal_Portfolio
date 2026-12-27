@@ -1,21 +1,37 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+import RotatingText from "@/components/RotatingText";
 import { ThemeToggleButton } from "@/components/ThemeToggle";
 import { EmailIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/SocialIcons";
-import { TechStackSection } from "@/components/TechStackSection";
 import { ProjectsSection } from "@/components/ProjectsSection";
 import { FreelanceSection } from "@/components/FreelanceSection";
 import { ExperienceSection, EducationSection } from "@/components/ExperienceEducationSection";
-import { GitHubActivitySection } from "@/components/GitHubActivitySection";
 import { WhereToFindMeSection } from "@/components/WhereToFindMeSection";
 import { ToolsQuoteSection } from "@/components/ToolsQuoteSection";
 import { Tooltip } from "@/components/Tooltip";
 import { FooterSection } from "@/components/FooterSection";
 import { PortfolioDock } from "@/components/PortfolioDock";
 import SpecularButton from "@/components/SpecularButton";
+
+const TechStackSection = dynamic(
+  () => import("@/components/TechStackSection").then((m) => m.TechStackSection),
+  { ssr: true }
+);
+const GitHubActivitySection = dynamic(
+  () => import("@/components/GitHubActivitySection").then((m) => m.GitHubActivitySection),
+  { ssr: false }
+);
+const Folder = dynamic(() => import("@/components/Folder"), { ssr: false });
+
+const RESUME_FOLDER_ITEMS = [
+  { title: "Sujal Shah", description: "B.Tech CE (AI) · Resume" },
+  { title: "Experience", description: "Tierce India · Veloce" },
+  { title: "Open PDF", description: "View formal resume" },
+];
 
 const ROLES = [
   "Problem Solver",
@@ -32,12 +48,50 @@ const SOCIAL_LINKS = [
   { href: "mailto:sujalshah593@gmail.com", label: "Email", tooltip: "sujalshah593@gmail.com", Icon: EmailIcon },
 ];
 
+function RoleBadge() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsVisible(entries.some((entry) => entry.isIntersecting));
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  return (
+    <div ref={containerRef} className="mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-[15px] text-black/70 dark:text-white/75">
+      <span>I&apos;m a</span>
+      <RotatingText
+        texts={ROLES}
+        effect="slide"
+        direction="up"
+        highlight={true}
+        highlightColor="#3b82f6"
+        auto={isVisible}
+        staggerFrom="last"
+        staggerDuration={0.025}
+        splitLevelClassName="overflow-hidden pb-0.5"
+        mainClassName="font-medium rounded-md px-2.5 py-0.5"
+        rotationInterval={2600}
+      />
+    </div>
+  );
+}
+
 export function PortfolioSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const measureRef = useRef<HTMLSpanElement>(null);
   const [isMuted, setIsMuted] = useState(true);
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [boxWidth, setBoxWidth] = useState<number | undefined>(undefined);
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -47,17 +101,35 @@ export function PortfolioSection() {
   const isLight = mounted && resolvedTheme === "light";
 
   useEffect(() => {
-    const interval = window.setInterval(() => {
-      setRoleIndex((prev) => (prev + 1) % ROLES.length);
-    }, 2600);
-    return () => window.clearInterval(interval);
-  }, []);
+    const video = videoRef.current;
+    if (!video) return;
 
-  useLayoutEffect(() => {
-    if (measureRef.current) {
-      setBoxWidth(measureRef.current.offsetWidth);
-    }
-  }, [roleIndex]);
+    let inView = true;
+
+    const syncPlayback = () => {
+      if (inView && !document.hidden) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        syncPlayback();
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(video);
+    document.addEventListener("visibilitychange", syncPlayback);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
+      video.pause();
+    };
+  }, []);
 
   const toggleSound = () => {
     const nextMuted = !isMuted;
@@ -179,39 +251,14 @@ export function PortfolioSection() {
             </svg>
           </div>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm sm:text-[15px] text-black/70 dark:text-white/75">
-            <span>I&apos;m a</span>
-            <span
-              className="relative inline-flex items-center border border-[#3b82f6]/85 px-2.5 py-0.5 text-[#171717] dark:text-white font-medium transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={boxWidth ? { width: `${boxWidth}px` } : undefined}
-            >
-              <span aria-hidden="true" className="pointer-events-none absolute -top-[3.5px] -left-[3.5px] h-[6px] w-[6px] border border-[#3b82f6] bg-[#fafafa] dark:bg-[#000000]" />
-              <span aria-hidden="true" className="pointer-events-none absolute -top-[3.5px] -right-[3.5px] h-[6px] w-[6px] border border-[#3b82f6] bg-[#fafafa] dark:bg-[#000000]" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3.5px] -left-[3.5px] h-[6px] w-[6px] border border-[#3b82f6] bg-[#fafafa] dark:bg-[#000000]" />
-              <span aria-hidden="true" className="pointer-events-none absolute -bottom-[3.5px] -right-[3.5px] h-[6px] w-[6px] border border-[#3b82f6] bg-[#fafafa] dark:bg-[#000000]" />
-
-              <span className="block w-full overflow-hidden whitespace-nowrap">
-                <span key={roleIndex} className="animate-role-enter inline-block">
-                  {ROLES[roleIndex]}
-                </span>
-              </span>
-            </span>
-
-            <span
-              ref={measureRef}
-              aria-hidden="true"
-              className="pointer-events-none invisible fixed -top-[9999px] left-0 whitespace-nowrap border border-transparent px-2.5 py-0.5 text-sm sm:text-[15px] font-medium"
-            >
-              {ROLES[roleIndex]}
-            </span>
-          </div>
+          <RoleBadge />
         </div>
 
         {/* About me */}
         <div className="mt-4.5">
           <div className="flex items-center gap-2">
             <Image
-              src="/helmet.png"
+              src="/helmet.webp"
               alt=""
               width={40}
               height={40}
@@ -299,17 +346,28 @@ export function PortfolioSection() {
             sujalshah593 · Gandhinagar, India · B.Tech Computer Engineering (AI), IAR (2028) · 96 LeetCode Problems Solved · Open to Internships, Freelance &amp; Remote Opportunities.
           </p>
 
-          <p className="mt-2.5 text-[13px] sm:text-sm text-black/65 dark:text-white/70">
-            Get my formal resume{" "}
-            <Tooltip content="Jump to contact to request my resume" focusableChild>
-              <a
-                href="#contact"
-                className="text-[#171717] dark:text-white font-medium underline underline-offset-4 decoration-black/30 hover:text-[#2563EB] hover:decoration-[#2563EB] dark:decoration-white/40 dark:hover:text-[#2563EB] dark:hover:decoration-[#2563EB] transition-colors duration-150"
-              >
-                here.
-              </a>
-            </Tooltip>
-          </p>
+          <div className="mt-4 flex items-center gap-4">
+            <Folder
+              label="Resume"
+              mode="flap"
+              variant="solid"
+              color="#3b82f6"
+              size={0.38}
+              theme={isLight ? "light" : "dark"}
+              items={RESUME_FOLDER_ITEMS}
+              onItemClick={() => {
+                window.open("/resume.pdf", "_blank", "noopener,noreferrer");
+              }}
+            />
+            <div className="text-xs sm:text-[13px] text-black/60 dark:text-white/65">
+              <p className="font-medium text-[#171717] dark:text-white">
+                Get my formal resume
+              </p>
+              <p className="mt-0.5 text-[11px] sm:text-xs text-black/45 dark:text-white/45">
+                Click the folder to peek, or click any page to open PDF
+              </p>
+            </div>
+          </div>
 
           <div id="contact" className="mt-7 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">

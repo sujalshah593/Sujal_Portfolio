@@ -30,15 +30,19 @@ function TempleNightWorld({ className = "", paused = false }: { className?: stri
     const canvas = canvasRef.current;
     if (!host || !canvas) return undefined;
 
+    const failUnavailable = () => {
+      queueMicrotask(() => setState("unavailable"));
+    };
+
     let renderer;
     try {
       renderer = createTempleNightRenderer(canvas);
     } catch {
-      setState("unavailable");
+      failUnavailable();
       return undefined;
     }
     if (!renderer) {
-      setState("unavailable");
+      failUnavailable();
       return undefined;
     }
 

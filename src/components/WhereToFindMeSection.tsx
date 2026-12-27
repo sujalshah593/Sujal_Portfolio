@@ -60,7 +60,7 @@ export function WhereToFindMeSection() {
       {/* Header */}
       <div className="flex items-center gap-2.5">
         <Image
-          src="/stadium_no_bg.png"
+          src="/stadium_no_bg.webp"
           alt=""
           width={56}
           height={56}
@@ -68,7 +68,7 @@ export function WhereToFindMeSection() {
           aria-hidden="true"
         />
         <h2 className="font-title italic text-2xl sm:text-[38px] font-extrabold tracking-tight text-[#171717] dark:text-[#f5f0e6]">
-          Where to find me
+          My Social Pavilion
         </h2>
       </div>
 

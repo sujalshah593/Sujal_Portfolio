@@ -47,7 +47,7 @@ function TimelineSection({
                 aria-hidden="true"
                 className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full ring-4 ring-white dark:ring-[#050505] ${
                   item.active
-                    ? "bg-[#f97316]"
+                    ? "bg-[#3B82F6] dark:bg-[#60A5FA]"
                     : "bg-black/35 dark:bg-white/60"
                 }`}
               />
@@ -178,7 +178,7 @@ export function ExperienceSection() {
       id="experience"
       icon={
         <Image
-          src="/gloves_no_bg.png"
+          src="/gloves_no_bg.webp"
           alt=""
           width={40}
           height={40}
@@ -200,7 +200,7 @@ export function EducationSection() {
       id="education"
       icon={
         <Image
-          src="/hat_no_bg.png"
+          src="/hat_no_bg.webp"
           alt=""
           width={40}
           height={40}

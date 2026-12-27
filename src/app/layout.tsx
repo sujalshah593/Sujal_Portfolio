@@ -7,11 +7,9 @@ const caveat = Caveat({
   fallback: ["cursive", "system-ui", "sans-serif"],
 });
 import "./globals.css";
-import { CustomCursor } from "@/components/CustomCursor";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { BackgroundRays } from "@/components/BackgroundRays";
-import { MusicPlayer } from "@/registry/ui/music-player";
 import { PlayStorePreloader } from "@/components/PlayStorePreloader";
+import { DeferredShell } from "@/components/DeferredShell";
 
 const yuseiMagic = Yusei_Magic({
   weight: "400",
@@ -52,18 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <CustomCursor />
           <PlayStorePreloader>
-            <BackgroundRays />
-            <MusicPlayer
-              track={{
-                title: "Straight Up",
-                artist: "Karan Aujla",
-                album: "Single",
-                src: "/audio/song.mp3",
-                artwork: "/audio/cover.jpg",
-              }}
-            />
+            <DeferredShell />
             {children}
           </PlayStorePreloader>
         </ThemeProvider>

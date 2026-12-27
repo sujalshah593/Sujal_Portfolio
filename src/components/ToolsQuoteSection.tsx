@@ -1,26 +1,60 @@
 "use client";
 
 import Image from "next/image";
+import { Tooltip } from "@/components/Tooltip";
 
 interface ToolEntry {
   name: string;
+  description: string;
+  href: string;
   icon: React.ReactNode;
 }
 
 const TOOLS: ToolEntry[] = [
   {
     name: "VS Code",
+    description: "My everyday code editor",
+    href: "https://code.visualstudio.com/",
     icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
-        <path
-          d="M17.5 2.5 9.2 10.1 4.9 6.8 3 7.8v8.4l1.9 1 4.3-3.3 8.3 7.6 3.5-1.7V4.2l-3.5-1.7Zm0 4.6v9.8L11.7 12l5.8-4.9Z"
-          fill="#007acc"
+      <Image
+        src="/vscode.svg"
+        alt=""
+        width={24}
+        height={24}
+        className="h-6 w-6 object-contain"
+        aria-hidden="true"
+      />
+    ),
+  },
+  {
+    name: "Codex",
+    description: "AI-assisted coding and debugging",
+    href: "https://openai.com/codex/",
+    icon: (
+      <>
+        <Image
+          src="/codex_light.svg"
+          alt=""
+          width={24}
+          height={24}
+          className="h-6 w-6 object-contain dark:hidden"
+          aria-hidden="true"
         />
-      </svg>
+        <Image
+          src="/codex_dark.svg"
+          alt=""
+          width={24}
+          height={24}
+          className="hidden h-6 w-6 object-contain dark:block"
+          aria-hidden="true"
+        />
+      </>
     ),
   },
   {
     name: "GitHub",
+    description: "Version control and collaboration",
+    href: "https://github.com/",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -32,20 +66,9 @@ const TOOLS: ToolEntry[] = [
     ),
   },
   {
-    name: "Git",
-    icon: (
-      <Image
-        src="/git.svg"
-        alt=""
-        width={24}
-        height={24}
-        className="h-6 w-6 object-contain"
-        aria-hidden="true"
-      />
-    ),
-  },
-  {
     name: "Postman",
+    description: "API development and testing",
+    href: "https://www.postman.com/",
     icon: (
       <Image
         src="/postman.svg"
@@ -58,32 +81,24 @@ const TOOLS: ToolEntry[] = [
     ),
   },
   {
-    name: "Vercel",
+    name: "Docker",
+    description: "Containerization and deployment",
+    href: "https://www.docker.com/",
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-5 w-5 shrink-0 fill-[#171717] dark:fill-white"
+      <Image
+        src="/docker.svg"
+        alt=""
+        width={24}
+        height={24}
+        className="h-6 w-6 object-contain"
         aria-hidden="true"
-      >
-        <path d="M12 3 22 20H2L12 3Z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Chrome",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-6 w-6 shrink-0 fill-[#171717] dark:fill-white"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="3.6" />
-        <path d="M12 2a10 10 0 0 0-8.66 5h6.16A4.98 4.98 0 0 1 12 7h9.54A10 10 0 0 0 12 2Zm-9.54 6.5A10 10 0 0 0 11 21.95l3.08-5.34A4.98 4.98 0 0 1 7.67 14.5L2.46 8.5Zm10.54 13.45A10 10 0 0 0 21.95 9H15.5a5 5 0 0 1-.82 6.86L13 21.95Z" />
-      </svg>
+      />
     ),
   },
   {
     name: "Ollama",
+    description: "Running local language models",
+    href: "https://ollama.com/",
     icon: (
       <>
         <Image
@@ -106,18 +121,33 @@ const TOOLS: ToolEntry[] = [
     ),
   },
   {
-    name: "LeetCode",
+    name: "Claude Code",
+    description: "AI-powered coding assistant",
+    href: "https://claude.ai/code",
     icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true">
-        <path
-          d="M13.48 2.86a1.1 1.1 0 0 1 1.56 0 1.1 1.1 0 0 1 0 1.56L8.8 10.66a2.3 2.3 0 0 0 0 3.25l6.24 6.24a1.1 1.1 0 1 1-1.56 1.56l-6.24-6.24a4.5 4.5 0 0 1 0-6.37l6.24-6.24Zm-3.11 9.42a1.1 1.1 0 0 1 1.1-1.1h8.43a1.1 1.1 0 1 1 0 2.2h-8.43a1.1 1.1 0 0 1-1.1-1.1Z"
-          fill="#f59e0b"
-        />
-        <path
-          d="m15.2 6.1 2.2-2.2a1.1 1.1 0 0 1 1.56 1.56l-2.2 2.2a1.1 1.1 0 0 1-1.56-1.56Z"
-          fill="#a3a3a3"
-        />
-      </svg>
+      <Image
+        src="/claude-code.svg"
+        alt=""
+        width={24}
+        height={24}
+        className="h-6 w-6 object-contain"
+        aria-hidden="true"
+      />
+    ),
+  },
+  {
+    name: "Blender",
+    description: "3D modelling and animation",
+    href: "https://www.blender.org/",
+    icon: (
+      <Image
+        src="/blender.svg"
+        alt=""
+        width={24}
+        height={24}
+        className="h-6 w-6 object-contain"
+        aria-hidden="true"
+      />
     ),
   },
 ];
@@ -126,10 +156,10 @@ export function ToolsQuoteSection() {
   return (
     <section id="tools" className="mt-20 pb-20">
       {/* Header */}
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
+      {/* <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <Image
-            src="/cricket_kit_no_bg.png"
+            src="/cricket_kit_no_bg.webp"
             alt=""
             width={56}
             height={56}
@@ -141,26 +171,32 @@ export function ToolsQuoteSection() {
           </h2>
         </div>
         <span className="text-xs sm:text-[13px] text-black/50 dark:text-white/50">
-          What I make things in
+          The tools behind my work.
         </span>
       </div>
 
       {/* Tools row */}
-      <div className="mt-8 grid grid-cols-4 gap-x-4 gap-y-6 sm:grid-cols-8">
+      {/* <div className="mt-8 grid grid-cols-4 gap-x-4 gap-y-6 sm:grid-cols-8">
         {TOOLS.map((tool) => (
-          <div
-            key={tool.name}
-            className="group flex flex-col items-center gap-2 text-center select-none"
-          >
-            <div className="flex h-7 w-7 items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110">
-              {tool.icon}
-            </div>
-            <span className="text-[11px] sm:text-xs text-black/60 transition-colors group-hover:text-[#171717] dark:text-white/60 dark:group-hover:text-white">
-              {tool.name}
-            </span>
-          </div>
+          <Tooltip key={tool.name} content={tool.description} focusableChild>
+            <a
+              href={tool.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${tool.name} — ${tool.description}`}
+              data-cursor="pointer"
+              className="group flex flex-col items-center gap-2 text-center select-none"
+            >
+              <div className="flex h-7 w-7 items-center justify-center transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:scale-110">
+                {tool.icon}
+              </div>
+              <span className="text-[11px] sm:text-xs text-black/60 transition-colors group-hover:text-[#171717] dark:text-white/60 dark:group-hover:text-white">
+                {tool.name}
+              </span>
+            </a>
+          </Tooltip>
         ))}
-      </div>
+      </div>  */}
 
       {/* Quote + Hanko stamp */}
       <div className="relative mt-20 px-2 sm:px-6">

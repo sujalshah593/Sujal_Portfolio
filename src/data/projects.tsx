@@ -16,22 +16,30 @@ export function ViewportVideo({ src }: { src: string }) {
     const video = videoRef.current;
     if (!video) return undefined;
 
+    let isVisible = false;
+
+    const syncPlayback = () => {
+      if (isVisible && !document.hidden) {
+        void video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
-        const isVisible = entries.some((entry) => entry.isIntersecting);
-        if (isVisible) {
-          void video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
+        isVisible = entries.some((entry) => entry.isIntersecting);
+        syncPlayback();
       },
       { threshold: 0.15 }
     );
 
     observer.observe(video);
+    document.addEventListener("visibilitychange", syncPlayback);
 
     return () => {
       observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
       video.pause();
     };
   }, []);
@@ -41,12 +49,11 @@ export function ViewportVideo({ src }: { src: string }) {
       <video
         ref={videoRef}
         src={src}
-        autoPlay
         muted
         loop
         playsInline
         controls={false}
-        preload="metadata"
+        preload="none"
         className="h-full w-full object-cover"
       />
     </div>
@@ -61,6 +68,7 @@ export const QUANTUM_LAB_PROJECT: PortfolioProject = {
   description:
     "An interactive virtual laboratory where students can perform experiments, explore scientific concepts, and practice with simulated instruments directly in their browser.",
   href: "https://quantum-lab-ui.onrender.com/",
+  githubUrl: "https://github.com/sujalshah593/Quantum-Virtual-Lab",
   status: "Live",
   techIcons: [
     { src: "/cib--next-js.svg", darkSrc: "/nextjs_icon_dark.svg", alt: "Next.js" },
@@ -89,9 +97,10 @@ export const VIRTUAL_STEERING_PROJECT: PortfolioProject = {
   description:
     "A computer vision-powered gaming controller that turns hand gestures into real-time steering, acceleration, and braking using Python, OpenCV, and MediaPipe. Play racing games without a physical steering wheel.",
   href: "#projects",
+  githubUrl: "https://github.com/sujalshah593/GamingSteering",
   status: "Live",
   techIcons: [{ src: "/python.svg", alt: "Python" }],
-  preview: <ViewportVideo src="/GamingSteering1.mp4" />,
+  preview: <ViewportVideo src="/GamingSteering1-preview.mp4" />,
 };
 
 export const SHREEJI_PROJECT: PortfolioProject = {
@@ -102,6 +111,7 @@ export const SHREEJI_PROJECT: PortfolioProject = {
   description:
     "A full-stack e-commerce clothing website built for a client, featuring product discovery, wishlist, shopping cart, Razorpay payment integration, order management, and a dedicated admin dashboard.",
   href: "#projects",
+  githubUrl: "https://github.com/sujalshah593/Ecommerce-Clothing-Website",
   status: "Client Project",
   techIcons: [
     { src: "/react_light.svg", alt: "React" },
@@ -166,6 +176,7 @@ export const PROJECTS: PortfolioProject[] = [
     description:
       "An interactive online bouquet maker where users can design personalized flower arrangements, attach heartfelt greeting cards, and share their creations with loved ones through a unique link.",
     href: "https://virtualbouquet.vercel.app/",
+    githubUrl: "https://github.com/sujalshah593/Virtual-Bouquet",
     status: "Live",
     techIcons: [
       { src: "/cib--next-js.svg", darkSrc: "/nextjs_icon_dark.svg", alt: "Next.js" },
@@ -188,3 +199,7 @@ export const PROJECTS: PortfolioProject[] = [
 ];
 
 export const FEATURED_PROJECTS = PROJECTS.slice(0, 4);
+
+export function getProjectGithubUrl(id: string): string | undefined {
+  return PROJECTS.find((project) => project.id === id)?.githubUrl;
+}

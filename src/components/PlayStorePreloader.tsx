@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -14,6 +16,17 @@ import { useTheme } from "next-themes";
 import GradientASCII from "./GradientASCII";
 
 type PreloaderState = "idle" | "installing" | "ready" | "opened";
+
+const PreloaderStageContext = createContext<PreloaderState>("idle");
+const VisitorCountContext = createContext<number | null>(null);
+
+export function usePreloaderStage(): PreloaderState {
+  return useContext(PreloaderStageContext);
+}
+
+export function useVisitorCount(): number | null {
+  return useContext(VisitorCountContext);
+}
 
 const SESSION_KEY = "sujal_portfolio_installed";
 const VISITOR_STORAGE_KEY = "sujal_portfolio_visitor_id";
@@ -100,13 +113,7 @@ function registerOrFetchVisitorOnce(): Promise<number | null> {
 }
 
 const CRITICAL_IMAGES = [
-  "/batsman_no_bg.png",
-  "/bowler_no_bg.png",
-  "/gloves_no_bg.png",
-  "/hat_no_bg.png",
-  "/worldcup_trophy_no_bg.png",
-  "/stadium_no_bg.png",
-  "/cricket_kit_no_bg.png",
+  "/helmet.webp",
   "/audio/cover.jpg",
 ];
 
@@ -126,22 +133,7 @@ function preloadCriticalAssets(): Promise<void> {
       ? document.fonts.ready.then(() => undefined).catch(() => undefined)
       : Promise.resolve();
 
-  const videoPromise =
-    typeof document !== "undefined"
-      ? new Promise<void>((resolve) => {
-          const video = document.createElement("video");
-          video.preload = "metadata";
-          const done = () => resolve();
-          video.addEventListener("loadedmetadata", done, { once: true });
-          video.addEventListener("error", done, { once: true });
-          video.src = "/banner-video.mp4";
-          window.setTimeout(done, 2000);
-        })
-      : Promise.resolve();
-
-  return Promise.all([...imagePromises, fontPromise, videoPromise]).then(
-    () => undefined
-  );
+  return Promise.all([...imagePromises, fontPromise]).then(() => undefined);
 }
 
 function buildWavyArcPath(
@@ -252,8 +244,8 @@ export function PlayStorePreloader({
   const [progress, setProgress] = useState(0);
   const [sessionChecked, setSessionChecked] = useState(false);
   const [visitorCount, setVisitorCount] = useState<number | null>(null);
-  const [displayedVisitors, setDisplayedVisitors] = useState<number>(0);
   const [isLoadingVisitors, setIsLoadingVisitors] = useState(true);
+  const visitorTextRef = useRef<HTMLSpanElement>(null);
 
   const rawId = useId().replace(/:/g, "");
   const maskId = `liquid-reveal-mask-${rawId}`;
@@ -375,17 +367,26 @@ export function PlayStorePreloader({
     if (reducedMotion) {
       visitorTweenObjRef.current.value = visitorCount;
       const frameId = requestAnimationFrame(() => {
-        setDisplayedVisitors(visitorCount);
+        if (visitorTextRef.current) {
+          visitorTextRef.current.textContent = visitorCount.toLocaleString("en-US");
+        }
       });
       return () => cancelAnimationFrame(frameId);
     }
 
+    let lastRendered = -1;
     visitorTweenRef.current = gsap.to(visitorTweenObjRef.current, {
       value: visitorCount,
       duration: 0.9,
       ease: "power2.out",
       onUpdate: () => {
-        setDisplayedVisitors(Math.round(visitorTweenObjRef.current.value));
+        const rounded = Math.round(visitorTweenObjRef.current.value);
+        if (rounded !== lastRendered) {
+          lastRendered = rounded;
+          if (visitorTextRef.current) {
+            visitorTextRef.current.textContent = rounded.toLocaleString("en-US");
+          }
+        }
       },
     });
 
@@ -398,8 +399,11 @@ export function PlayStorePreloader({
   useEffect(() => {
     return () => {
       visitorTweenRef.current?.kill();
+      visitorTweenRef.current = null;
       installTlRef.current?.kill();
+      installTlRef.current = null;
       exitTlRef.current?.kill();
+      exitTlRef.current = null;
       if (waveRafRef.current) {
         cancelAnimationFrame(waveRafRef.current);
       }
@@ -425,6 +429,10 @@ export function PlayStorePreloader({
     let lastTime = performance.now();
 
     const animateWave = (now: number) => {
+      if (document.hidden) {
+        waveRafRef.current = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
       if (!reducedMotion) {
@@ -456,9 +464,18 @@ export function PlayStorePreloader({
       waveRafRef.current = requestAnimationFrame(animateWave);
     };
 
+    const handleWaveVisibility = () => {
+      if (!document.hidden && !waveRafRef.current && status === "installing") {
+        lastTime = performance.now();
+        waveRafRef.current = requestAnimationFrame(animateWave);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleWaveVisibility);
     waveRafRef.current = requestAnimationFrame(animateWave);
 
     return () => {
+      document.removeEventListener("visibilitychange", handleWaveVisibility);
       if (waveRafRef.current) {
         cancelAnimationFrame(waveRafRef.current);
         waveRafRef.current = 0;
@@ -721,6 +738,9 @@ export function PlayStorePreloader({
           if (rippleSvgRef.current) {
             rippleSvgRef.current.style.opacity = "0";
           }
+          exitTlRef.current = null;
+          installTlRef.current = null;
+          visitorTweenRef.current = null;
           setStatus("opened");
         },
       });
@@ -897,7 +917,9 @@ export function PlayStorePreloader({
                   ) : visitorCount === null ? (
                     <span>—</span>
                   ) : (
-                    <span>{displayedVisitors.toLocaleString("en-US")}</span>
+                    <span ref={visitorTextRef}>
+                      {(visitorCount ?? 0).toLocaleString("en-US")}
+                    </span>
                   )}
                   <Users
                     size={20}
@@ -970,19 +992,23 @@ export function PlayStorePreloader({
             >
               {status === "idle" && "Install"}
               {status === "installing" && "Installing..."}
-              {(status === "ready" || status === "opened") && "Open"}
+              {status === "ready" && "Open"}
             </button>
           </div>
         </div>
         </>
       )}
 
-      <div
-        ref={contentRef}
-        style={{ opacity: 1 }}
-      >
-        {children}
-      </div>
+      <PreloaderStageContext.Provider value={status}>
+        <VisitorCountContext.Provider value={visitorCount}>
+          <div
+            ref={contentRef}
+            style={{ opacity: 1 }}
+          >
+            {children}
+          </div>
+        </VisitorCountContext.Provider>
+      </PreloaderStageContext.Provider>
     </>
   );
 }

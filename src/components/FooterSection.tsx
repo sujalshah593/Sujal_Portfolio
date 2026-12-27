@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
+import { useVisitorCount } from "@/components/PlayStorePreloader";
 import {
   EmailIcon,
   GitHubIcon,
@@ -87,9 +88,53 @@ const scrollToSection = (id: string) => {
   }
 };
 
+function VisitorAvatars() {
+  return (
+    <div className="flex items-center -space-x-1.5" aria-hidden="true">
+      {/* Avatar 1: Yellow hat */}
+      <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] rounded-full ring-1 ring-[#fafafa] dark:ring-[#111113]">
+        <circle cx="12" cy="12" r="12" fill="#ffd6dc" />
+        <path d="M12 2a10 10 0 0 1 10 10v10H12V2Z" fill="#18181b" />
+        <path d="M3 10c2-5 6-8 10-8s8 3 9 7l-19 1Z" fill="#facc15" />
+        <circle cx="7.5" cy="13.5" r="2" fill="#ffffff" />
+        <circle cx="7.2" cy="13.5" r="1" fill="#18181b" />
+        <path d="M8.5 17.5q2 1.5 3.5 0" fill="#ef4444" />
+      </svg>
+      {/* Avatar 2: Dark hair + yellow clip */}
+      <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] rounded-full ring-1 ring-[#fafafa] dark:ring-[#111113]">
+        <circle cx="12" cy="12" r="12" fill="#f5c6a5" />
+        <path d="M2 10C3 4 8 1 13 1c6 0 10 4 10 10v11H14V11c-4 0-8-1-12-1Z" fill="#1c1917" />
+        <circle cx="16.5" cy="6.5" r="2" fill="#facc15" />
+        <circle cx="7.5" cy="13.5" r="2" fill="#ffffff" />
+        <circle cx="7.2" cy="13.5" r="1" fill="#18181b" />
+        <path d="M8.5 17.5q2 1.5 3.5 0" fill="#ef4444" />
+      </svg>
+      {/* Avatar 3: Brown hair + glasses */}
+      <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] rounded-full ring-1 ring-[#fafafa] dark:ring-[#111113]">
+        <circle cx="12" cy="12" r="12" fill="#f3bfa3" />
+        <path d="M2 11C3 4 8 1 13 1c6 0 10 4 10 10v11h-6V12c-4 0-9-1-15-1Z" fill="#7c4a3a" />
+        <circle cx="7" cy="13.5" r="2.6" fill="#ffffff" stroke="#52525b" strokeWidth="1" />
+        <circle cx="6.8" cy="13.5" r="1" fill="#18181b" />
+        <circle cx="12.5" cy="13.5" r="2.4" fill="none" stroke="#52525b" strokeWidth="1" />
+        <path d="M9.5 13.5h1" stroke="#52525b" strokeWidth="1" />
+        <path d="M8 17.8q2 1.3 3.2 0" fill="#ef4444" />
+      </svg>
+      {/* Avatar 4: Blonde hair + blue eye */}
+      <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] rounded-full ring-1 ring-[#fafafa] dark:ring-[#111113]">
+        <circle cx="12" cy="12" r="12" fill="#ffd5d8" />
+        <path d="M3 10C4 4 9 1 14 1c5 0 9 4 9 10v9h-5v-7c-4 0-9-1-15-3Z" fill="#ca8a04" />
+        <circle cx="7.5" cy="13.5" r="2.2" fill="#ffffff" />
+        <circle cx="7.2" cy="13.5" r="1.2" fill="#2563eb" />
+        <path d="M8.5 17.5q2 1.5 3.5 0" fill="#ef4444" />
+      </svg>
+    </div>
+  );
+}
+
 export function FooterSection() {
   const pathname = usePathname();
   const router = useRouter();
+  const visitorCount = useVisitorCount();
 
   const handleNavClick = (id: string) => {
     if (pathname !== "/") {
@@ -115,7 +160,7 @@ export function FooterSection() {
             </span>
           </h2>
           <Image
-            src="/partnership-jerseys.png"
+            src="/partnership-jerseys.webp"
             alt=""
             width={80}
             height={64}
@@ -174,6 +219,18 @@ export function FooterSection() {
               <Icon className="h-[18px] w-[18px]" />
             </a>
           ))}
+        </div>
+
+        {/* Visitors pill */}
+        <div className="mt-7 flex justify-center">
+          <div className="inline-flex items-center gap-3 rounded-full border border-black/12 bg-black/[0.04] px-4 py-1.5 dark:border-white/[0.1] dark:bg-[#111113]">
+            <VisitorAvatars />
+            <span className="font-title italic text-sm tracking-tight text-[#171717] dark:text-[#f5f0e6] tabular-nums">
+              {visitorCount !== null
+                ? `${visitorCount.toLocaleString("en-US")}+ visitors`
+                : "— visitors"}
+            </span>
+          </div>
         </div>
       </div>
     </footer>

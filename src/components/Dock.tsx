@@ -772,9 +772,16 @@ export default function Dock({
       return state;
     };
 
+    let cachedRect = root.getBoundingClientRect();
+    const updateCachedRect = () => {
+      cachedRect = root.getBoundingClientRect();
+    };
+    const dockResizeObserver = new ResizeObserver(updateCachedRect);
+    dockResizeObserver.observe(root);
+
     const tick = (now: number) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || document.hidden) return;
       const s = settingsRef.current;
       const dt = Math.min(1 / 30, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -786,7 +793,7 @@ export default function Dock({
         });
         lastBase = s.base;
       }
-      const rect = root.getBoundingClientRect();
+      const rect = cachedRect;
       const center = s.vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2;
       const spans = s.items.map(item => (item?.separator ? 1 : s.base));
       let cursor = -(spans.reduce((sum, span) => sum + span, 0) + s.gap * Math.max(0, spans.length - 1)) / 2;
@@ -833,7 +840,7 @@ export default function Dock({
             }
           }
         }
-        if (Math.abs(state.velocity) < 0.01 && Math.abs(target - state.size) < 0.01) {
+        if (Math.abs(state.velocity) < 0.02 && Math.abs(target - state.size) < 0.04) {
           state.size = target;
           state.velocity = 0;
         } else {
@@ -847,17 +854,19 @@ export default function Dock({
         state.node = node;
         const lift = s.side === 'bottom' || s.side === 'right' ? -state.lift : state.lift;
         const tile = node.firstElementChild as HTMLElement | null;
-        node.style.width = `${size}px`;
-        node.style.height = `${size}px`;
+        if (Math.abs(node.offsetWidth - size) > 0.05) {
+          node.style.width = `${size}px`;
+          node.style.height = `${size}px`;
+        }
         if (tile)
-          tile.style.transform = `translate(${s.vertical ? `${lift}px, 0` : `0, ${lift}px`}) scale(${size / s.base})`;
+          tile.style.transform = `translate3d(${s.vertical ? `${lift}px, 0` : `0, ${lift}px`}, 0) scale(${size / s.base})`;
       });
 
       if (moving) raf = requestAnimationFrame(tick);
     };
 
     const wake = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
@@ -974,6 +983,7 @@ export default function Dock({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      dockResizeObserver.disconnect();
       window.clearTimeout(hideTimer);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerdown', onMove);

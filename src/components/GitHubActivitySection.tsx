@@ -374,7 +374,7 @@ export function GitHubActivitySection({
         <div>
           <div className="flex items-center gap-2.5">
             <Image
-              src="/worldcup_trophy_no_bg.png"
+              src="/worldcup_trophy_no_bg.webp"
               alt=""
               width={64}
               height={64}

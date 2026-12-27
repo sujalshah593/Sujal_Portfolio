@@ -15,7 +15,7 @@ export function FreelanceSection() {
       {/* Header */}
       <div className="flex items-center gap-2.5">
         <Image
-          src="/bowler_no_bg.png"
+          src="/bowler_no_bg.webp"
           alt=""
           width={40}
           height={40}

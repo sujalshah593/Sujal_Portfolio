@@ -1,9 +1,18 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import Dock, { type DockItemData } from "@/components/Dock";
+const SayHiDialog = dynamic(
+  () => import("@/components/SayHiDialog").then((m) => m.SayHiDialog),
+  { ssr: false }
+);
+const CommandPaletteDialog = dynamic(
+  () => import("@/components/CommandPaletteDialog").then((m) => m.CommandPaletteDialog),
+  { ssr: false }
+);
 import { useThemeToggle } from "@/components/ThemeToggle";
 
 const scrollToId = (id?: string) => {
@@ -22,6 +31,20 @@ export function PortfolioDock() {
   const router = useRouter();
   const { resolvedTheme } = useTheme();
   const { toggleTheme } = useThemeToggle({ variant: "circle", start: "center" });
+  const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsContactOpen(false);
+        setIsSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -119,8 +142,16 @@ export function PortfolioDock() {
       ),
     },
     {
-      label: "Find Me",
-      onClick: () => navigateToSection("find-me"),
+      label: "Say hi",
+      onClick: () => {
+        setIsSearchOpen(false);
+        setIsContactOpen((prev) => !prev);
+      },
+      className: isContactOpen
+        ? isLight
+          ? "[--dock-tile:#171717] [--dock-tile-edge:#171717] [--dock-ink:#ffffff]"
+          : "[--dock-tile:#ffffff] [--dock-tile-edge:#ffffff] [--dock-ink:#09090b]"
+        : undefined,
       icon: (
         <svg
           width="20"
@@ -140,8 +171,16 @@ export function PortfolioDock() {
       ),
     },
     {
-      label: "GitHub Activity",
-      onClick: () => navigateToSection("github-activity"),
+      label: "Search",
+      onClick: () => {
+        setIsContactOpen(false);
+        setIsSearchOpen((prev) => !prev);
+      },
+      className: isSearchOpen
+        ? isLight
+          ? "[--dock-tile:#171717] [--dock-tile-edge:#171717] [--dock-ink:#ffffff]"
+          : "[--dock-tile:#ffffff] [--dock-tile-edge:#ffffff] [--dock-ink:#09090b]"
+        : undefined,
       icon: (
         <svg
           width="20"
@@ -183,28 +222,48 @@ export function PortfolioDock() {
   ];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-24 [&>*]:pointer-events-auto">
-      <Dock
-        items={items}
-        theme={isLight ? "light" : "dark"}
-        baseItemSize={45}
-        magnification={56}
-        panelHeight={55}
-        gap={5}
-        roundness={1}
-        distance={160}
-        className="!rounded-full"
-        style={
-          {
-            "--dock-tile": isLight ? "rgba(24, 24, 27, 0.04)" : "rgba(255, 255, 255, 0.05)",
-            "--dock-tile-edge": isLight ? "rgba(24, 24, 27, 0.14)" : "rgba(255, 255, 255, 0.18)",
-            ...(!isLight && {
-              "--dock-label": "#ffffff",
-              "--dock-label-ink": "#000000",
-            }),
-          } as React.CSSProperties
-        }
+    <>
+      <SayHiDialog
+        open={isContactOpen}
+        onClose={() => setIsContactOpen(false)}
+        isLight={isLight}
       />
-    </div>
+      <CommandPaletteDialog
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        isLight={isLight}
+        onToggleTheme={toggleTheme}
+        onOpenSayHi={() => {
+          setIsSearchOpen(false);
+          setIsContactOpen(true);
+        }}
+        onNavigateSection={navigateToSection}
+        onNavigateRoute={(path) => router.push(path)}
+      />
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 h-24 [&>*]:pointer-events-auto">
+          <Dock
+          items={items}
+          theme={isLight ? "light" : "dark"}
+          baseItemSize={45}
+          magnification={56}
+          panelHeight={55}
+          gap={5}
+          roundness={1}
+          distance={160}
+          showIndicators={false}
+          className="!rounded-full"
+          style={
+            {
+              "--dock-tile": isLight ? "rgba(24, 24, 27, 0.04)" : "rgba(255, 255, 255, 0.05)",
+              "--dock-tile-edge": isLight ? "rgba(24, 24, 27, 0.14)" : "rgba(255, 255, 255, 0.18)",
+              ...(!isLight && {
+                "--dock-label": "#ffffff",
+                "--dock-label-ink": "#000000",
+              }),
+            } as React.CSSProperties
+          }
+        />
+      </div>
+    </>
   );
 }

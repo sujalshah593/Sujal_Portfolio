@@ -75,8 +75,14 @@ function MiniWaveform({ playing }: { playing: boolean }) {
 export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isSeekingRef = useRef(false);
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const lastActiveBarRef = useRef(-1);
   const [expanded, setExpanded] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const isRafSyncingRef = useRef(false);
+  useEffect(() => {
+    isRafSyncingRef.current = isPlaying && expanded;
+  }, [isPlaying, expanded]);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
@@ -110,7 +116,7 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
 
     const onTimeUpdate = () => {
       syncDuration();
-      if (!isSeekingRef.current) {
+      if (!isSeekingRef.current && !isRafSyncingRef.current) {
         setCurrentTime(audio.currentTime || 0);
       }
     };
@@ -160,27 +166,63 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
   }, [track.src]);
 
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !expanded) return;
     const audio = audioRef.current;
     if (!audio) return;
 
     let rafId = 0;
-    const tick = () => {
-      const validDuration = getValidDuration(audio);
-      if (validDuration > 0) {
-        setDuration((prev) => (prev !== validDuration ? validDuration : prev));
+    let lastUiSync = 0;
+
+    const updateWaveformBars = (time: number, dur: number) => {
+      const ratio = dur > 0 ? Math.min(1, Math.max(0, time / dur)) : 0;
+      const activeIdx = Math.floor(ratio * (WAVEFORM_BARS.length - 1));
+      if (activeIdx === lastActiveBarRef.current) return;
+      lastActiveBarRef.current = activeIdx;
+
+      for (let i = 0; i < WAVEFORM_BARS.length; i++) {
+        const el = barRefs.current[i];
+        if (!el) continue;
+        const active = i <= activeIdx;
+        el.dataset.active = active ? "true" : "false";
       }
-      if (!isSeekingRef.current) {
-        setCurrentTime(audio.currentTime || 0);
+    };
+
+    const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      const validDuration = getValidDuration(audio);
+      const time = audio.currentTime || 0;
+      updateWaveformBars(time, validDuration || duration);
+
+      if (now - lastUiSync >= 1000) {
+        lastUiSync = now;
+        if (validDuration > 0) {
+          setDuration((prev) => (prev !== validDuration ? validDuration : prev));
+        }
+        if (!isSeekingRef.current) {
+          setCurrentTime(time);
+        }
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
+    const handleVisibility = () => {
+      if (!document.hidden && !rafId) {
+        lastUiSync = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
     rafId = window.requestAnimationFrame(tick);
     return () => {
-      window.cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+      if (rafId) window.cancelAnimationFrame(rafId);
     };
-  }, [isPlaying]);
+  }, [isPlaying, expanded, duration]);
 
   const handleOpenAndPlay = useCallback(() => {
     setExpanded(true);
@@ -305,7 +347,7 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
       className={`fixed top-3 left-3 z-50 sm:top-4 sm:left-4 max-w-[calc(100vw-1.5rem)] ${className}`.trim()}
     >
       {/* Single persistent audio instance — never auto-plays on load */}
-      <audio ref={audioRef} src={track.src} preload="metadata" />
+      <audio ref={audioRef} src={track.src} preload="none" />
 
       <AnimatePresence mode="wait" initial={false}>
         {!expanded ? (
@@ -484,24 +526,20 @@ export function MusicPlayer({ track, className = "" }: MusicPlayerProps) {
               {WAVEFORM_BARS.map((bar, idx) => {
                 const barRatio = idx / (WAVEFORM_BARS.length - 1);
                 const isActive = barRatio <= progressRatio;
+                const baseScale = Math.max(0.15, bar * 0.9);
+                const altScale = Math.max(0.15, (1 - bar * 0.55) * 0.95);
                 return (
                   <motion.span
                     key={idx}
-                    className={`w-[2px] rounded-full transition-colors duration-150 ${
-                      isActive
-                        ? "bg-[#2563EB] dark:bg-[#60A5FA]"
-                        : "bg-black/15 dark:bg-white/20"
-                    }`}
+                    ref={(node) => {
+                      barRefs.current[idx] = node;
+                    }}
+                    data-active={isActive ? "true" : "false"}
+                    className="h-[22px] w-[2px] origin-center rounded-full bg-black/15 transition-colors duration-150 data-[active=true]:bg-[#2563EB] dark:bg-white/20 dark:data-[active=true]:bg-[#60A5FA]"
                     animate={
                       isPlaying
-                        ? {
-                            height: [
-                              `${Math.max(3, Math.round(bar * 22))}px`,
-                              `${Math.max(3, Math.round(((1 - bar * 0.55) * 22)))}px`,
-                              `${Math.max(3, Math.round(bar * 22))}px`,
-                            ],
-                          }
-                        : { height: `${Math.max(3, Math.round(bar * 20))}px` }
+                        ? { scaleY: [baseScale, altScale, baseScale] }
+                        : { scaleY: baseScale }
                     }
                     transition={
                       isPlaying

@@ -29,6 +29,7 @@ export function BackgroundRays() {
         followMouse={true}
         lightMode={isLight}
         opacity={isLight ? 0.85 : 0.9}
+        maxDevicePixelRatio={1.5}
       />
     </div>
   );

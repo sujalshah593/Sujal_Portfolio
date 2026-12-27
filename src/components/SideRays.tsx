@@ -330,7 +330,7 @@ const SideRays = ({
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const vao = gl.createVertexArray();
-    const size = { width: 1, height: 1 };
+    const size = { width: 1, height: 1, left: 0, top: 0 };
     const pointer = { x: 0, y: 0, inside: false };
     const aim = { value: 0, velocity: 0 };
     const focus = { angle: 0, strength: 0 };
@@ -361,6 +361,8 @@ const SideRays = ({
       }
       size.width = cssWidth;
       size.height = cssHeight;
+      size.left = rect.left;
+      size.top = rect.top;
     };
 
     const resize = () => {
@@ -447,14 +449,13 @@ const SideRays = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      pointer.x = event.clientX - rect.left;
-      pointer.y = event.clientY - rect.top;
+      pointer.x = event.clientX - size.left;
+      pointer.y = event.clientY - size.top;
       pointer.inside =
-        event.clientX >= rect.left &&
-        event.clientX <= rect.right &&
-        event.clientY >= rect.top &&
-        event.clientY <= rect.bottom;
+        event.clientX >= size.left &&
+        event.clientX <= size.left + size.width &&
+        event.clientY >= size.top &&
+        event.clientY <= size.top + size.height;
       wake();
     };
     const onLeave = () => {

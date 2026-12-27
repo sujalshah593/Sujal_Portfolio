@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react';
+import { usePreloaderStage } from '@/components/PlayStorePreloader';
 
 const SIZES: Record<SpecularButtonSize, string> = {
   sm: 'px-5 py-2.5 text-[0.875rem]',
@@ -262,8 +263,18 @@ const SpecularButton = ({
     disabled
   };
   const settingsRef = useRef(settings);
+  const preloaderStage = usePreloaderStage();
+  const [canInitWebGL, setCanInitWebGL] = useState(false);
 
   useEffect(() => {
+    if (canInitWebGL || preloaderStage === 'idle') return undefined;
+    const delay = preloaderStage === 'opened' ? 80 : 2100;
+    const timer = window.setTimeout(() => setCanInitWebGL(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [preloaderStage, canInitWebGL]);
+
+  useEffect(() => {
+    if (!canInitWebGL) return undefined;
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -323,7 +334,7 @@ const SpecularButton = ({
 
     const aim = (s: Settings) => {
       if (!s.followMouse || s.disabled || !pointer.known) return null;
-      const rect = button.getBoundingClientRect();
+      const rect = cachedRect;
       const scale = rect.width / view.width || 1;
       const halfX = view.width / 2;
       const halfY = view.height / 2;
@@ -370,7 +381,7 @@ const SpecularButton = ({
 
     const frame = (now: number) => {
       raf = 0;
-      if (!visible) return;
+      if (!visible || document.hidden) return;
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
@@ -399,16 +410,22 @@ const SpecularButton = ({
     };
 
     const wake = () => {
-      if (!raf && visible) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+
+    let cachedRect = button.getBoundingClientRect();
+    const updateRect = () => {
+      cachedRect = button.getBoundingClientRect();
     };
 
     const measure = (entry?: ResizeObserverEntry) => {
       const box = entry?.borderBoxSize?.[0];
       view.width = Math.max(1, box ? box.inlineSize : button.offsetWidth);
       view.height = Math.max(1, box ? box.blockSize : button.offsetHeight);
-      view.ratio = Math.min(window.devicePixelRatio || 1, 3);
+      view.ratio = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round((view.width + PAD * 2) * view.ratio));
       canvas.height = Math.max(1, Math.round((view.height + PAD * 2) * view.ratio));
+      updateRect();
       if (state.ready) draw(settingsRef.current);
       wake();
     };
@@ -449,6 +466,7 @@ const SpecularButton = ({
       }
     });
     intersection.observe(button);
+    window.addEventListener('scroll', updateRect, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerEnd, { passive: true });
     window.addEventListener('pointercancel', onPointerEnd, { passive: true });
@@ -462,6 +480,7 @@ const SpecularButton = ({
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
+      window.removeEventListener('scroll', updateRect);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
@@ -472,7 +491,7 @@ const SpecularButton = ({
       gl.deleteProgram(program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [canInitWebGL]);
 
   useEffect(() => {
     settingsRef.current = settings;

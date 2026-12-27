@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { Tooltip } from "@/components/Tooltip";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 interface ToolEntry {
   name: string;
@@ -153,8 +155,11 @@ const TOOLS: ToolEntry[] = [
 ];
 
 export function ToolsQuoteSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useScrollReveal(sectionRef, { stagger: 0.1 });
+
   return (
-    <section id="tools" className="mt-20 pb-20">
+    <section id="tools" ref={sectionRef} className="mt-20 pb-20">
       {/* Header */}
       {/* <div className="flex flex-wrap items-baseline justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -201,13 +206,14 @@ export function ToolsQuoteSection() {
       {/* Quote + Hanko stamp */}
       <div className="relative mt-20 px-2 sm:px-6">
         <span
+          data-scroll-reveal="true"
           aria-hidden="true"
-          className="font-serif font-extrabold text-4xl sm:text-5xl leading-none text-black/15 dark:text-white/15 select-none"
+          className="block font-serif font-extrabold text-4xl sm:text-5xl leading-none text-black/15 dark:text-white/15 select-none"
         >
           “
         </span>
 
-        <blockquote className="mt-1 text-center font-bold font-quote">
+        <blockquote data-scroll-reveal="true" className="mt-1 text-center font-bold font-quote">
           <p className="text-lg sm:text-[32px] leading-[1.1] text-[#171717] dark:text-[#f5f0e6]">
             “Life is not about winning every match; 
             <br/>it&apos;s about having the courage to walk onto <br/>the field again after every defeat.”
@@ -219,6 +225,7 @@ export function ToolsQuoteSection() {
 
         {/* Signature */}
         <div
+          data-scroll-reveal="true"
           aria-hidden="true"
           className="mt-4 flex justify-end pr-2 sm:pr-6"
         >

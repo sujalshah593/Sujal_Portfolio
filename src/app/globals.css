@@ -88,6 +88,25 @@ h4,
   }
 }
 
+/* Progressive-enhancement scroll reveal: hidden only when JS is active and reduced motion is off */
+html.sr-ready [data-scroll-reveal]:not([data-sr-revealed="true"]) {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+}
+
+@media (max-width: 639px) {
+  html.sr-ready [data-scroll-reveal]:not([data-sr-revealed="true"]) {
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.sr-ready [data-scroll-reveal]:not([data-sr-revealed="true"]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .shader-frame {
   position: relative;
   width: 100%;
@@ -145,22 +164,73 @@ h4,
   will-change: transform, opacity;
 }
 
-html.custom-cursor-enabled,
-html.custom-cursor-enabled *,
-html.custom-cursor-enabled *:hover,
-html.custom-cursor-enabled *:active,
-html.custom-cursor-enabled *:focus,
-html.custom-cursor-enabled *::before,
-html.custom-cursor-enabled *::after {
-  cursor: none !important;
-}
+@media (any-pointer: fine) {
+  html,
+  body,
+  .cursor-default {
+    cursor: url("/cursors/seam.svg") 2 2, auto;
+  }
 
-html.custom-cursor-enabled *:not(input):not(textarea):not([contenteditable="true"]) {
-  caret-color: transparent;
-}
+  a[href],
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  label[for],
+  select:not(:disabled),
+  summary,
+  [data-cursor="pointer"],
+  .cursor-pointer {
+    cursor: url("/cursors/glove.svg") 11 2, pointer;
+  }
 
-html.custom-cursor-enabled input,
-html.custom-cursor-enabled textarea,
-html.custom-cursor-enabled [contenteditable="true"] {
-  cursor: text !important;
+  [data-cursor="hawkeye"],
+  a[data-cursor="hawkeye"] {
+    cursor: url("/cursors/hawkeye.svg") 16 16, pointer;
+  }
+
+  [data-cursor="hawkeye"] a[data-cursor="pointer"],
+  [data-cursor="hawkeye"] button:not(:disabled),
+  [data-cursor="hawkeye"] [role="button"]:not([aria-disabled="true"]),
+  [data-cursor="hawkeye"] [data-cursor="pointer"] {
+    cursor: url("/cursors/glove.svg") 11 2, pointer;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not(:disabled),
+  textarea:not(:disabled),
+  [contenteditable="true"] {
+    cursor: text;
+  }
+
+  :disabled,
+  [aria-disabled="true"],
+  .cursor-not-allowed {
+    cursor: not-allowed;
+  }
+
+  .cursor-ew-resize {
+    cursor: ew-resize;
+  }
+
+  .cursor-ns-resize {
+    cursor: ns-resize;
+  }
+
+  .cursor-col-resize {
+    cursor: col-resize;
+  }
+
+  .cursor-row-resize {
+    cursor: row-resize;
+  }
+
+  .cursor-grab {
+    cursor: grab;
+  }
+
+  .cursor-grabbing {
+    cursor: grabbing;
+  }
+
+  .cursor-move {
+    cursor: move;
+  }
 }

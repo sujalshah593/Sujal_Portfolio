@@ -9,6 +9,10 @@ const SayHiDialog = dynamic(
   () => import("@/components/SayHiDialog").then((m) => m.SayHiDialog),
   { ssr: false }
 );
+const BookCallDialog = dynamic(
+  () => import("@/components/BookCallDialog").then((m) => m.BookCallDialog),
+  { ssr: false }
+);
 const CommandPaletteDialog = dynamic(
   () => import("@/components/CommandPaletteDialog").then((m) => m.CommandPaletteDialog),
   { ssr: false }
@@ -32,6 +36,7 @@ export function PortfolioDock() {
   const { resolvedTheme } = useTheme();
   const { toggleTheme } = useThemeToggle({ variant: "circle", start: "center" });
   const [isContactOpen, setIsContactOpen] = useState(false);
+  const [isBookCallOpen, setIsBookCallOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -39,11 +44,28 @@ export function PortfolioDock() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setIsContactOpen(false);
+        setIsBookCallOpen(false);
         setIsSearchOpen((prev) => !prev);
       }
     };
+    const handleOpenSayHi = () => {
+      setIsSearchOpen(false);
+      setIsBookCallOpen(false);
+      setIsContactOpen(true);
+    };
+    const handleOpenBookCall = () => {
+      setIsSearchOpen(false);
+      setIsContactOpen(false);
+      setIsBookCallOpen(true);
+    };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("open-say-hi", handleOpenSayHi);
+    window.addEventListener("open-book-call", handleOpenBookCall);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("open-say-hi", handleOpenSayHi);
+      window.removeEventListener("open-book-call", handleOpenBookCall);
+    };
   }, []);
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -226,6 +248,11 @@ export function PortfolioDock() {
       <SayHiDialog
         open={isContactOpen}
         onClose={() => setIsContactOpen(false)}
+        isLight={isLight}
+      />
+      <BookCallDialog
+        open={isBookCallOpen}
+        onClose={() => setIsBookCallOpen(false)}
         isLight={isLight}
       />
       <CommandPaletteDialog

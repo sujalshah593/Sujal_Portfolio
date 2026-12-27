@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useVisitorCount } from "@/components/PlayStorePreloader";
+import { useScrollReveal } from "@/components/ScrollReveal";
 import {
   EmailIcon,
   GitHubIcon,
@@ -135,6 +137,9 @@ export function FooterSection() {
   const pathname = usePathname();
   const router = useRouter();
   const visitorCount = useVisitorCount();
+  const footerRef = useRef<HTMLElement>(null);
+
+  useScrollReveal(footerRef, { stagger: 0.1 });
 
   const handleNavClick = (id: string) => {
     if (pathname !== "/") {
@@ -145,21 +150,22 @@ export function FooterSection() {
   };
 
   return (
-    <footer className="relative mt-2 overflow-hidden pb-28 pt-10 text-[#171717] dark:text-[#f5f0e6]">
+    <footer ref={footerRef} className="relative mt-2 overflow-hidden pb-28 pt-10 text-[#171717] dark:text-[#f5f0e6]">
       
       <div className="relative mx-auto max-w-[680px] px-4 text-center">
-        <p className="text-xs sm:text-[13px] tracking-wide text-black/50 dark:text-white/50">
+        <p data-scroll-reveal="true" className="text-xs sm:text-[13px] tracking-wide text-black/50 dark:text-white/50">
           have a project in mind?
         </p>
 
         <div className="mt-2 flex items-center justify-center gap-3 sm:gap-4">
-          <h2 className="font-heading text-5xl sm:text-[100px] font-bold leading-[0.7] tracking-tight text-[#171717] dark:text-[#f5f0e6]">
+          <h2 data-scroll-reveal="true" className="font-heading text-5xl sm:text-[100px] font-bold leading-[0.7] tracking-tight text-[#171717] dark:text-[#f5f0e6]">
             Let&apos;s{" "}
             <span className="font-title -mt-26 italic font-normal text-[#60A5FA] dark:text-[#60A5FA]">
               build a partnership
             </span>
           </h2>
           <Image
+            data-scroll-reveal="true"
             src="/partnership-jerseys.webp"
             alt=""
             width={80}
@@ -169,7 +175,7 @@ export function FooterSection() {
           />
         </div>
 
-        <p className="mx-auto mt-5 max-w-md text-xs sm:text-sm leading-relaxed text-black/55 dark:text-white/55">
+        <p data-scroll-reveal="true" className="mx-auto mt-5 max-w-md text-xs sm:text-sm leading-relaxed text-black/55 dark:text-white/55">
           Have a project in mind, an opportunity to share, or just want to talk cricket? I&apos;d love to hear from you.
         </p>
 
@@ -177,6 +183,7 @@ export function FooterSection() {
 
         {/* Navigation links */}
         <nav
+          data-scroll-reveal="true"
           aria-label="Footer navigation"
           className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-xs sm:text-[13px] text-black/55 dark:text-white/55"
         >
@@ -206,7 +213,7 @@ export function FooterSection() {
         </div>
 
         {/* Social icons */}
-        <div className="mt-6 flex items-center justify-center gap-5 text-black/45 dark:text-white/45">
+        <div data-scroll-reveal="true" className="mt-6 flex items-center justify-center gap-5 text-black/45 dark:text-white/45">
           {SOCIAL_LINKS.map(({ href, label, Icon, external }) => (
             <a
               key={label}
@@ -222,7 +229,7 @@ export function FooterSection() {
         </div>
 
         {/* Visitors pill */}
-        <div className="mt-7 flex justify-center">
+        <div data-scroll-reveal="true" className="mt-7 flex justify-center">
           <div className="inline-flex items-center gap-3 rounded-full border border-black/12 bg-black/[0.04] px-4 py-1.5 dark:border-white/[0.1] dark:bg-[#111113]">
             <VisitorAvatars />
             <span className="font-title italic text-sm tracking-tight text-[#171717] dark:text-[#f5f0e6] tabular-nums">

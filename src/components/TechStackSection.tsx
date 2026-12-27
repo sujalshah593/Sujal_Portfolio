@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 type Category =
   | "All"
@@ -243,7 +244,21 @@ const TECH_ITEMS: TechItem[] = [
 export function TechStackSection() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
   const [isOpen, setIsOpen] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const badgesRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(headerRef, {
+    selector: '[data-scroll-reveal="tech-header"]',
+    stagger: 0.1,
+  });
+
+  useScrollReveal(badgesRef, {
+    selector: '[data-scroll-reveal="tech-badge"]',
+    stagger: 0.05,
+    mobileStagger: 0.03,
+    deps: [selectedCategory],
+  });
   const audioCtxRef = useRef<AudioContext | null>(null);
   const activeGainRef = useRef<GainNode | null>(null);
   const lastToneTimeRef = useRef<number>(0);
@@ -365,8 +380,8 @@ export function TechStackSection() {
   return (
     <div id="tech-stack" className="mt-32">
       {/* Header row */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
+      <div ref={headerRef} className="flex items-center justify-between gap-4">
+        <div data-scroll-reveal="tech-header" className="flex items-center gap-2.5">
           <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full">
             <Image
               src="/cricket-ball.jpg"
@@ -386,7 +401,7 @@ export function TechStackSection() {
         </div>
 
         {/* Category Filter Dropdown */}
-        <div ref={dropdownRef} className="relative">
+        <div ref={dropdownRef} data-scroll-reveal="tech-header" className="relative">
           <button
             type="button"
             onClick={() => setIsOpen((prev) => !prev)}
@@ -452,10 +467,11 @@ export function TechStackSection() {
       </div>
 
       {/* Tech badges grid */}
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div ref={badgesRef} className="mt-5 flex flex-wrap gap-2">
         {filteredItems.map((tech) => (
           <div
             key={tech.name}
+            data-scroll-reveal="tech-badge"
             data-cursor="pointer"
             onMouseEnter={() => playHoverTone(tech.frequency)}
             className="group inline-flex select-none items-center gap-2 rounded-xl border border-dashed border-black/15 bg-black/[0.03] px-3.5 py-2.5 text-xs sm:text-[13px] font-medium text-[#171717]/90 transition-all duration-200 hover:-translate-y-1 hover:scale-[1.04] hover:border-black/35 hover:bg-black/[0.06] hover:shadow-md dark:border-white/15 dark:bg-[#11100f] dark:text-[#ece8df] dark:hover:border-white/35 dark:hover:bg-[#1a1816] dark:hover:shadow-[0_6px_18px_rgba(0,0,0,0.45)]"

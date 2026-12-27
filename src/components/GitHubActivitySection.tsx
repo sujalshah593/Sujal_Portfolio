@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 interface ContributionDay {
   date: string;
@@ -191,10 +192,22 @@ export function GitHubActivitySection({
   const [error, setError] = useState<string | null>(null);
   const [hoveredDay, setHoveredDay] = useState<HoveredDay | null>(null);
 
+  const sectionRef = useRef<HTMLElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inFlightRef = useRef(false);
   const lastFetchAtRef = useRef(0);
+
+  useScrollReveal(sectionRef, {
+    selector: '[data-scroll-reveal="github-header"]',
+    stagger: 0.1,
+  });
+
+  useScrollReveal(sectionRef, {
+    selector: '[data-scroll-reveal="github-content"]',
+    stagger: 0.1,
+    enabled: !loading && contributions.length > 0,
+  });
 
   const fetchActivity = useCallback(async () => {
     if (inFlightRef.current) return;
@@ -367,10 +380,11 @@ export function GitHubActivitySection({
   return (
     <section
       id="github-activity"
+      ref={sectionRef}
       className="mt-16 pb-16 text-[#171717] dark:text-[#f5f0e6]"
     >
       {/* Top header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div data-scroll-reveal="github-header" className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
             <Image
@@ -452,7 +466,7 @@ export function GitHubActivitySection({
           )}
           {/* 4 Stat Columns */}
           <div className="mt-8 grid grid-cols-2 border-black/10 dark:border-white/10 lg:grid-cols-4 lg:divide-x lg:divide-black/10 dark:lg:divide-white/10">
-            <div className="border-b border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-b-0 lg:border-r-0">
+            <div data-scroll-reveal="github-content" className="border-b border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-b-0 lg:border-r-0">
               <p className="text-xs text-black/50 dark:text-white/50">Longest streak</p>
               <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.longestStreak}{" "}
@@ -460,21 +474,21 @@ export function GitHubActivitySection({
               </p>
             </div>
 
-            <div className="border-b border-black/10 py-3 pl-4 dark:border-white/10 lg:border-b-0 lg:px-6">
+            <div data-scroll-reveal="github-content" className="border-b border-black/10 py-3 pl-4 dark:border-white/10 lg:border-b-0 lg:px-6">
               <p className="text-xs text-black/50 dark:text-white/50">Active days</p>
               <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.activeDays}
               </p>
             </div>
 
-            <div className="border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-r-0 lg:px-6">
+            <div data-scroll-reveal="github-content" className="border-r border-black/10 py-3 pr-4 dark:border-white/10 lg:border-r-0 lg:px-6">
               <p className="text-xs text-black/50 dark:text-white/50">Busiest day</p>
               <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.busiestDay}
               </p>
             </div>
 
-            <div className="py-3 pl-4 lg:pl-6">
+            <div data-scroll-reveal="github-content" className="py-3 pl-4 lg:pl-6">
               <p className="text-xs text-black/50 dark:text-white/50">Total contributions</p>
               <p className="mt-1.5 font-mincho text-2xl sm:text-3xl font-bold text-[#171717] dark:text-[#f5f0e6]">
                 {stats.totalContributions.toLocaleString()}
@@ -483,21 +497,20 @@ export function GitHubActivitySection({
           </div>
 
           {/* Contribution Calendar */}
-          <div ref={wrapperRef} className="relative mt-7">
+          <div ref={wrapperRef} data-scroll-reveal="github-content" className="relative mt-7">
             {/* Hover tooltip */}
             {hoveredDay && (
               <div
                 role="tooltip"
                 style={{ left: hoveredDay.x, top: hoveredDay.y }}
-                className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-lg border border-black/15 bg-[#171717] px-2.5 py-1.5 text-[11px] text-[#f5f0e6] shadow-xl dark:border-white/15 dark:bg-[#141210]"
+                className="pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-[calc(100%+8px)] whitespace-nowrap rounded-lg border border-black/15 bg-[#171717] px-2.5 py-1.5 text-[11px] text-black shadow-xl dark:border-white/15 dark:bg-white"
               >
                 <p className="font-medium">
                   {hoveredDay.count === 0
                     ? "No contributions"
                     : `${hoveredDay.count} contribution${hoveredDay.count === 1 ? "" : "s"}`}
                 </p>
-                <p className="text-[10px] text-white/55">
-                  {formatDisplayDate(hoveredDay.date)}
+                <p className="text-[10px] text-white dark:text-black">{formatDisplayDate(hoveredDay.date)}
                 </p>
                 {hoveredDay.repos.length > 0 && (
                   <p className="mt-0.5 text-[10px] text-[#fbbf24]">

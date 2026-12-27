@@ -63,7 +63,13 @@ function ProjectTechIcon({
 }
 
 /** Shared card used for both Projects and Freelance Work sections. */
-export function ProjectCard({ project }: { project: ProjectItem }) {
+export function ProjectCard({
+  project,
+  dataScrollReveal,
+}: {
+  project: ProjectItem;
+  dataScrollReveal?: string;
+}) {
   const isExternal = project.href.startsWith("http");
   const slug = project.id ?? toSlug(project.title);
   const caseStudyHref = `/projects/${slug}`;
@@ -99,20 +105,24 @@ export function ProjectCard({ project }: { project: ProjectItem }) {
     "relative block overflow-hidden rounded-2xl border border-black/10 bg-[#f4f4f5] px-4 pt-4 transition-colors duration-300 group-hover/card:border-black/25 dark:border-white/10 dark:bg-[#11100f] dark:group-hover/card:border-white/25";
 
   return (
-    <div className="group/card block">
+    <div
+      data-scroll-reveal={dataScrollReveal}
+      data-cursor="hawkeye"
+      className="group/card block"
+    >
       {/* Preview container */}
       {isExternal ? (
         <a
           href={project.href}
           target="_blank"
           rel="noopener noreferrer"
-          data-cursor="pointer"
+          data-cursor="hawkeye"
           className={previewContainerClass}
         >
           {previewFrame}
         </a>
       ) : (
-        <Link href={caseStudyHref} data-cursor="pointer" className={previewContainerClass}>
+        <Link href={caseStudyHref} data-cursor="hawkeye" className={previewContainerClass}>
           {previewFrame}
         </Link>
       )}

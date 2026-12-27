@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { Tooltip } from "@/components/Tooltip";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 interface TimelineRow {
   title: string;
@@ -27,10 +29,13 @@ function TimelineSection({
   className?: string;
   titleClassName?: string;
 }) {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(sectionRef, { stagger: 0.1 });
+
   return (
-    <div id={id} className={className}>
+    <div id={id} ref={sectionRef} className={className}>
       {/* Header */}
-      <div className="flex items-center gap-2.5">
+      <div data-scroll-reveal="true" className="flex items-center gap-2.5">
         {icon}
         <h2 className="font-title text-2xl sm:text-[40px] font-semibold tracking-tight text-[#171717] dark:text-[#f5f0e6]">
           {title}
@@ -41,7 +46,7 @@ function TimelineSection({
       <div className="relative mt-6 ml-2.5 border-l border-black/15 pl-6 dark:border-white/20">
         <div className="space-y-8">
           {items.map((item) => (
-            <div key={item.title} className="relative">
+            <div key={item.title} data-scroll-reveal="true" className="relative">
               {/* Timeline dot */}
               <span
                 aria-hidden="true"

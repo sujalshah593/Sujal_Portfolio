@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { ProjectCard, type ProjectItem } from "@/components/ProjectCard";
 import { QUANTUM_LAB_PROJECT, SHREEJI_PROJECT } from "@/data/projects";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 const FREELANCE_ITEMS: ProjectItem[] = [
   QUANTUM_LAB_PROJECT,
@@ -10,10 +12,13 @@ const FREELANCE_ITEMS: ProjectItem[] = [
 ];
 
 export function FreelanceSection() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  useScrollReveal(sectionRef, { stagger: 0.1 });
+
   return (
-    <div id="freelance" className="mt-25 pb-4">
+    <div id="freelance" ref={sectionRef} className="mt-25 pb-4">
       {/* Header */}
-      <div className="flex items-center gap-2.5">
+      <div data-scroll-reveal="true" className="flex items-center gap-2.5">
         <Image
           src="/bowler_no_bg.webp"
           alt=""
@@ -26,14 +31,14 @@ export function FreelanceSection() {
           Freelance Work
         </h2>
       </div>
-      <p className="mt-2 text-xs sm:text-sm text-black/60 dark:text-white/55">
+      <p data-scroll-reveal="true" className="mt-2 text-xs sm:text-sm text-black/60 dark:text-white/55">
         Live sites shipped through Veloce Studio, from brief to production.
       </p>
 
       {/* Cards grid */}
       <div className="mt-6 grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2">
         {FREELANCE_ITEMS.map((project) => (
-          <ProjectCard key={project.title} project={project} />
+          <ProjectCard key={project.title} project={project} dataScrollReveal="true" />
         ))}
       </div>
     </div>

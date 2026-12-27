@@ -16,6 +16,7 @@ import { Tooltip } from "@/components/Tooltip";
 import { FooterSection } from "@/components/FooterSection";
 import { PortfolioDock } from "@/components/PortfolioDock";
 import SpecularButton from "@/components/SpecularButton";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 const TechStackSection = dynamic(
   () => import("@/components/TechStackSection").then((m) => m.TechStackSection),
@@ -91,7 +92,19 @@ function RoleBadge() {
 
 export function PortfolioSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const aboutRef = useRef<HTMLDivElement>(null);
+  const contactRef = useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+
+  useScrollReveal(aboutRef, {
+    selector: '[data-scroll-reveal="about"]',
+    stagger: 0.1,
+  });
+
+  useScrollReveal(contactRef, {
+    selector: '[data-scroll-reveal="contact"]',
+    stagger: 0.1,
+  });
   const { resolvedTheme } = useTheme();
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -167,7 +180,7 @@ export function PortfolioSection() {
             {/* "Hire me" annotation (separate divs for text & arrow, positioned outside left edge) */}
             <div className="pointer-events-none hidden sm:block absolute -left-21 bottom-6 z-20 select-none text-black/80 dark:text-white/85">
               <div className="font-handwriting text-3xl font-medium -rotate-14 leading-none">
-                Hire me
+                On strike!
               </div>
               <div className="mt-0.5 translate-x-9">
                 <svg
@@ -255,8 +268,8 @@ export function PortfolioSection() {
         </div>
 
         {/* About me */}
-        <div className="mt-4.5">
-          <div className="flex items-center gap-2">
+        <div ref={aboutRef} className="mt-4.5">
+          <div data-scroll-reveal="about" className="flex items-center gap-2">
             <Image
               src="/helmet.webp"
               alt=""
@@ -271,7 +284,7 @@ export function PortfolioSection() {
           </div>
 
           <div className="mt-3.5 space-y-2.5 text-[13.5px] sm:text-[14.5px] leading-[2] text-black/70 dark:text-white/75">
-            <p>
+            <p data-scroll-reveal="about">
               Hey! I&apos;m{" "}
               <Tooltip
                 content="Sujal Shah · Gandhinagar, India"
@@ -309,7 +322,7 @@ export function PortfolioSection() {
               </Tooltip>{" "}
               tailored to their needs.
             </p>
-            <p>
+            <p data-scroll-reveal="about">
               I spent six months at{" "}
               <Tooltip
                 content="Full Stack Developer Intern · 6 months"
@@ -342,11 +355,14 @@ export function PortfolioSection() {
             </p>
           </div>
 
-          <p className="mt-3.5 text-[12px] leading-relaxed text-black/50 dark:text-white/45">
+          <p
+            data-scroll-reveal="about"
+            className="mt-3.5 text-[12px] leading-relaxed text-black/50 dark:text-white/45"
+          >
             sujalshah593 · Gandhinagar, India · B.Tech Computer Engineering (AI), IAR (2028) · 96 LeetCode Problems Solved · Open to Internships, Freelance &amp; Remote Opportunities.
           </p>
 
-          <div className="mt-4 flex items-center gap-4">
+          <div data-scroll-reveal="about" className="mt-4 flex items-center gap-4">
             <Folder
               label="Resume"
               mode="flap"
@@ -369,16 +385,19 @@ export function PortfolioSection() {
             </div>
           </div>
 
-          <div id="contact" className="mt-7 flex flex-wrap items-center justify-between gap-3">
+          <div id="contact" ref={contactRef} className="mt-7 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href="mailto:hello@example.com"
+              <button
+                type="button"
+                data-scroll-reveal="contact"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-say-hi"))}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#3b82f6] px-4 py-2 text-xs sm:text-sm font-medium text-white transition hover:bg-[#2563eb]"
               >
                 <span>Get in touch</span>
                 <span aria-hidden="true">→</span>
-              </a>
-              <SpecularButton
+              </button>
+              <div data-scroll-reveal="contact">
+                <SpecularButton
                 size="sm"
                 radius={8}
                 tint={isLight ? "#000000" : "#ffffff"}
@@ -396,7 +415,7 @@ export function PortfolioSection() {
                 proximity={250}
                 className="!px-3 !py-3 !text-xs sm:!text-sm"
                 onClick={() => {
-                  window.location.hash = "book-call";
+                  window.dispatchEvent(new CustomEvent("open-book-call"));
                 }}
               >
                 <svg
@@ -414,11 +433,12 @@ export function PortfolioSection() {
                   <path d="M16 2v4M8 2v4M3 10h18" />
                 </svg>
                 <span>Book a call</span>
-              </SpecularButton>
+                </SpecularButton>
+              </div>
             </div>
 
             {/* Social links on the right of the CTA row */}
-            <div className="flex items-center gap-2 text-black/55 dark:text-white/55">
+            <div data-scroll-reveal="contact" className="flex items-center gap-2 text-black/55 dark:text-white/55">
               {SOCIAL_LINKS.map(({ href, label, tooltip, Icon }) => (
                 <a
                   key={label}

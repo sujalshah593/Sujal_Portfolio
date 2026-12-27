@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 interface FindMeLink {
   name: string;
@@ -55,10 +57,13 @@ const LINKS: FindMeLink[] = [
 ];
 
 export function WhereToFindMeSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  useScrollReveal(sectionRef, { stagger: 0.1 });
+
   return (
-    <section id="find-me" className="mt-20 pb-4">
+    <section id="find-me" ref={sectionRef} className="mt-20 pb-4">
       {/* Header */}
-      <div className="flex items-center gap-2.5">
+      <div data-scroll-reveal="true" className="flex items-center gap-2.5">
         <Image
           src="/stadium_no_bg.webp"
           alt=""
@@ -77,6 +82,7 @@ export function WhereToFindMeSection() {
         {LINKS.map((item) => (
           <a
             key={item.name}
+            data-scroll-reveal="true"
             href={item.href}
             target="_blank"
             rel="noopener noreferrer"

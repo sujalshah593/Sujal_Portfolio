@@ -4,10 +4,6 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { usePreloaderStage } from "@/components/PlayStorePreloader";
 
-const CustomCursor = dynamic(
-  () => import("@/components/CustomCursor").then((m) => m.CustomCursor),
-  { ssr: false }
-);
 const BackgroundRays = dynamic(
   () => import("@/components/BackgroundRays").then((m) => m.BackgroundRays),
   { ssr: false }
@@ -41,12 +37,8 @@ function scheduleIdle(cb: () => void, delayMs: number): () => void {
 
 export function DeferredShell() {
   const stage = usePreloaderStage();
-  const [cursorReady, setCursorReady] = useState(false);
   const [raysReady, setRaysReady] = useState(false);
   const [playerReady, setPlayerReady] = useState(false);
-
-  // Defer custom cursor until after initial paint
-  useEffect(() => scheduleIdle(() => setCursorReady(true), 120), []);
 
   // Stagger BackgroundRays and MusicPlayer during installation so neither blocks
   // initial load, the Install click frame, or the Open liquid ripple transition.
@@ -69,7 +61,6 @@ export function DeferredShell() {
 
   return (
     <>
-      {cursorReady ? <CustomCursor /> : null}
       {raysReady ? <BackgroundRays /> : null}
       {playerReady ? (
         <MusicPlayer

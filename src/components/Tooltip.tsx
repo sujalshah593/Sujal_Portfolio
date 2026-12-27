@@ -140,6 +140,7 @@ export function Tooltip({
       <span
         ref={triggerRef}
         tabIndex={focusableChild ? undefined : 0}
+        data-cursor={focusableChild ? undefined : "pointer"}
         aria-describedby={isOpen ? id : undefined}
         onMouseEnter={openTooltip}
         onMouseLeave={closeTooltip}

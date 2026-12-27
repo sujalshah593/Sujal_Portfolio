@@ -2,19 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectViewToggle, type ProjectViewMode } from "@/components/ProjectViewToggle";
 import { FEATURED_PROJECTS, PROJECTS } from "@/data/projects";
+import { useScrollReveal } from "@/components/ScrollReveal";
 
 export function ProjectsSection() {
   const [view, setView] = useState<ProjectViewMode>("grid");
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useScrollReveal(sectionRef, { stagger: 0.1 });
 
   return (
-    <div id="projects" className="mt-28 pb-4">
+    <div id="projects" ref={sectionRef} className="mt-28 pb-4">
       {/* Header row */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
+        <div data-scroll-reveal="true" className="flex items-center gap-2.5">
           <Image
             src="/batsman_no_bg.webp"
             alt=""
@@ -28,7 +32,9 @@ export function ProjectsSection() {
           </h2>
         </div>
 
-        <ProjectViewToggle view={view} onChange={setView} />
+        <div data-scroll-reveal="true">
+          <ProjectViewToggle view={view} onChange={setView} />
+        </div>
       </div>
 
       {/* Featured projects grid / list */}
@@ -38,13 +44,13 @@ export function ProjectsSection() {
         }`}
       >
         {FEATURED_PROJECTS.map((project) => (
-          <ProjectCard key={project.title} project={project} />
+          <ProjectCard key={project.title} project={project} dataScrollReveal="true" />
         ))}
       </div>
 
       {/* Navigate to All Projects page */}
       {PROJECTS.length > FEATURED_PROJECTS.length && (
-        <div className="mt-8 flex justify-center">
+        <div data-scroll-reveal="true" className="mt-8 flex justify-center">
           <Link
             href="/projects"
             data-cursor="pointer"

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Send } from "lucide-react";
+import { Check, Loader2, Send } from "lucide-react";
 
 const CONTACT_EMAIL = "sujalshah593@gmail.com";
 
@@ -208,14 +208,15 @@ export function SayHiDialog({ open, onClose, isLight }: SayHiDialogProps) {
                 ) : null}
 
                 {submitted ? (
-                  <p
-                    className={`text-[12px] ${
+                  <div
+                    className={`text-[12px] leading-relaxed ${
                       isLight ? "text-emerald-700" : "text-emerald-400"
                     }`}
                     role="status"
                   >
-                    Message sent! Thanks for reaching out.
-                  </p>
+                    <p className="font-medium">Message sent successfully!</p>
+                    <p>Thanks for reaching out. I&apos;ll get back to you soon.</p>
+                  </div>
                 ) : null}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -252,10 +253,15 @@ export function SayHiDialog({ open, onClose, isLight }: SayHiDialogProps) {
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Sent</span>
                       </>
+                    ) : submitting ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        <span>Sending...</span>
+                      </>
                     ) : (
                       <>
                         <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{submitting ? "Sending..." : "Send message"}</span>
+                        <span>Send message</span>
                       </>
                     )}
                   </button>
